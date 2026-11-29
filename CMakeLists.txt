@@ -10,6 +10,8 @@ project(TuringTest C)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+include(CTest)
+
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE "Debug" CACHE STRING "Choose the type of build." FORCE)
 endif()
@@ -106,4 +108,19 @@ if(WIN32)
 else()
     file(CREATE_LINK ${CMAKE_SOURCE_DIR}/assets ${CMAKE_BINARY_DIR}/assets SYMBOLIC)
     file(CREATE_LINK ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/src SYMBOLIC)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(ranking_tests
+        tests/ranking_test.c
+        src/core/ranking.c
+    )
+    target_include_directories(ranking_tests PRIVATE src/core)
+    add_test(NAME ranking_tests COMMAND ranking_tests)
+
+    set(RANKING_TEST_DATA_DIR "${CMAKE_CURRENT_BINARY_DIR}/ranking_test_data")
+    file(MAKE_DIRECTORY "${RANKING_TEST_DATA_DIR}")
+    set_tests_properties(ranking_tests PROPERTIES
+        WORKING_DIRECTORY "${RANKING_TEST_DATA_DIR}"
+    )
 endif()
