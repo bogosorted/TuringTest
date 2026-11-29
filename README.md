@@ -19,6 +19,7 @@ Este projeto foi idealizado e desenvolvido no contexto acadêmico da CESAR Schoo
 * [Rotas e Finais](#rotas-e-finais)
 * [Evolução do Projeto (Sprints 1 a 4)](#evolução-do-projeto-sprints-1-a-4)
 * [Tecnologias e Conceitos](#tecnologias-e-conceitos)
+* [Uso de Ponteiros (Cap. 9)](#uso-de-ponteiros-cap-9)
 * [Documentação e User Stories](#documentação-e-user-stories)
 * [Qualidade, Testes e Bug Tracker](#qualidade-testes-e-bug-tracker)
 * [Relatórios de Extreme Programming (XP)](#relatórios-de-extreme-programming-xp)
@@ -89,6 +90,21 @@ Perfis Humanos (Falsos Positivos):
 * Linguagem e Biblioteca: Desenvolvido em C utilizando a biblioteca gráfica Raylib.
 * Inspirações: Papers Please, Not For Broadcast, conceitos clássicos de Blade Runner e Engenharia de Prompt real.
 * Estrutura: Diálogos dinâmicos com aleatoriedade de parâmetros a cada campanha.
+
+## Uso de Ponteiros (Cap. 9)
+O projeto utiliza ponteiros em C para passagem de parâmetros por referência, retorno de referências a estruturas, manipulação de buffers e acesso dinâmico a nós de diálogo:
+
+* **Troca de cenas por referência ([`src/main.c`](./src/main.c)):** `SwitchScene(Scene *current, Scene next)` recebe um ponteiro para o `enum` da cena atual para atualizá-la diretamente após descarregar a cena anterior e inicializar a próxima.
+* **Árvore de diálogos e nós ([`src/systems/dialog_system.h`](./src/systems/dialog_system.h)):**
+  * `DialogTree` mantém `DialogNode *nodes` para referenciar os nós da conversa.
+  * `LoadDialogTree(const char *filepath, DialogTree *tree)`, `FreeDialogTree(DialogTree *tree)` e `MakeChoice(DialogTree *tree, int choice_index)` manipulam a estrutura `DialogTree` por ponteiro.
+  * `GetCurrentNode(DialogTree *tree)` retorna um ponteiro `DialogNode*` para o nó ativo.
+  * `MakeChoiceById(DialogTree *tree, const char *next_id)` e `LoadDialogTree(...)` utilizam ponteiros `const char *` para strings de caminho e identificadores.
+* **Ranking e mural de fotos ([`src/core/ranking.h`](./src/core/ranking.h)):**
+  * `RankingGetEntry(int index)` retorna `const RankingEntry *` para leitura direta do registro no ranking sem cópia da struct.
+  * `RankingAdd(const char *nome, int pontos, bool acertou)` e `RankingAddWithPhoto(const char *nome, int pontos, bool acertou, const char *fotoPath)` recebem strings por ponteiro (`const char *`).
+* **Estado do personagem 3D ([`src/systems/player_character.h`](./src/systems/player_character.h)):** funções como `PlayerCharacterInit(PlayerCharacter *p, ...)`, `PlayerCharacterSetPose(PlayerCharacter *p, ...)`, `PlayerCharacterSetMoveTarget(PlayerCharacter *p, ...)` e `PlayerCharacterTriggerInteract(PlayerCharacter *p, ...)` recebem `PlayerCharacter *p` para alterar posição, estado de movimento e animações diretamente na struct do jogador.
+* **Buffer de captura de webcam ([`src/systems/webcam.h`](./src/systems/webcam.h)):** `WebcamGrabFrameRGB(unsigned char *outRgb, int outW, int outH)` preenche diretamente o buffer de pixels passado por ponteiro (`unsigned char *outRgb`).
 
 ## Instituição
 CESAR School
