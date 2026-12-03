@@ -2,6 +2,7 @@
 #include "settings.h"
 #include "raylib.h"
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -311,7 +312,7 @@ void GameStateSetPlayerName(const char *name) {
         }
     }
     if (j == 0) {
-        strcpy(g_playerName, "AGENTE");
+        snprintf(g_playerName, sizeof(g_playerName), "AGENTE");
     } else {
         g_playerName[j] = '\0';
     }

@@ -4387,9 +4387,9 @@ static float MedirAlturaTextoQuebrado(const char *texto, float maxLargura, int t
 
         if (MeasureText(testLine, tam) > maxScaledW && strlen(line) > 0) {
             numLines++;
-            strcpy(line, word);
+            snprintf(line, sizeof(line), "%s", word);
         } else {
-            strcpy(line, testLine);
+            snprintf(line, sizeof(line), "%s", testLine);
         }
         word = strtok(NULL, " ");
     }
