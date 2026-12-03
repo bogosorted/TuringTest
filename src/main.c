@@ -252,9 +252,11 @@ int main(int argc, char **argv) {
             case SCENE_VERDICT:
                 UpdateDrawVerdictScene();
 
-                if (VerdictSceneShouldRestart() && !TransitionActive()) {
+                if (VerdictSceneShouldClose()) {
+                    running = false;
+                } else if (VerdictSceneShouldRestart() && !TransitionActive()) {
                     SettingsResetSecretPalettes();
-                    GoToWithTransition(SCENE_MENU, NULL);     // "Tentar de novo" com fade
+                    GoToWithTransition(SCENE_MENU, NULL);     // "Jogar novamente" com fade
                 }
                 break;
         }
