@@ -1,0 +1,17 @@
+# Proposicoes logicas do minigame Dica (formato: frase|p|q|resposta)
+Maria Bianca confere os relatórios e Arthur não entrega o relatório.|Maria Bianca confere os relatórios|Arthur entrega o relatório|p ^ ~q
+Se Analu cobra os relatórios, então Maria Bianca não sai mais cedo.|Analu cobra os relatórios|Maria Bianca sai mais cedo|p -> ~q
+Arthur não toca guitarra ou Analu devolve o relatório.|Arthur toca guitarra|Analu devolve o relatório|~p v q
+Não é verdade que o ID sumiu e o cofre abriu.|o ID sumiu|o cofre abriu|~(p ^ q)
+Arthur dá uma caneta preta se, e somente se, é próximo de Maria Bianca.|Arthur dá uma caneta preta|Arthur é próximo de Maria Bianca|p <-> q
+Se Maria Bianca não assina o relatório, então o setor não é auditado.|Maria Bianca assina o relatório|o setor é auditado|~p -> ~q
+Analu está no setor ou Maria Bianca está viajando.|Analu está no setor|Maria Bianca está viajando|p v q
+Nem Arthur nem Analu estavam no setor.|Arthur estava no setor|Analu estava no setor|~p ^ ~q
+Se Maria Bianca fala de viagens, então ela está à vontade.|Maria Bianca fala de viagens|Maria Bianca está à vontade|p -> q
+Maria Bianca não está à vontade ou não fala de viagens.|Maria Bianca está à vontade|Maria Bianca fala de viagens|~p v ~q
+Arthur puxa assunto e Analu não está por perto.|Arthur puxa assunto|Analu está por perto|p ^ ~q
+Não é verdade que Maria Bianca ou Arthur acessaram o sistema.|Maria Bianca acessou o sistema|Arthur acessou o sistema|~(p v q)
+É falso que, se Arthur chega atrasado, Analu o repreende.|Arthur chega atrasado|Analu repreende Arthur|~(p -> q)
+Ou Maria Bianca ou Arthur sabe de quem é a caneta, mas não ambos.|Maria Bianca sabe de quem é a caneta|Arthur sabe de quem é a caneta|(p v q) ^ ~(p ^ q)
+Analu devolve o relatório se, e somente se, ele está errado.|Analu devolve o relatório|o relatório está errado|p <-> q
+Se Arthur presenteia a caneta, então Maria Bianca fica desconfiada.|Arthur presenteia a caneta|Maria Bianca fica desconfiada|p -> q
