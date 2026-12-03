@@ -9,15 +9,21 @@
 #include <stdio.h>
 #include <string.h>
 
+/**
+ * Representa uma proposicao logica carregada do arquivo externo
+ * (assets/data/proposicoes_logicas.txt) para o desafio da Dica.
+ */
 typedef struct {
-    const char *frase;      // proposicao em portugues
-    const char *p;          // o que "p" significa
-    const char *q;          // o que "q" significa
-    const char *resposta;   // forma simbolica canonica (qualquer formula equivalente tambem vale)
+    char frase[192];    // proposicao em portugues
+    char p[128];        // o que "p" significa
+    char q[128];        // o que "q" significa
+    char resposta[64];  // forma simbolica canonica (qualquer formula equivalente tambem vale)
 } Proposicao;
 
-#define NUM_PROPOSICOES 16
-static const Proposicao PROPOSICOES[NUM_PROPOSICOES] = {
+#define MAX_PROPOSICOES 32
+#define ARQUIVO_PROPOSICOES "assets/data/proposicoes_logicas.txt"
+
+static const Proposicao PROPOSICOES_FALLBACK[] = {
     { "Maria Bianca confere os relatórios e Arthur não entrega o relatório.",
       "Maria Bianca confere os relatórios", "Arthur entrega o relatório", "p ^ ~q" },
     { "Se Analu cobra os relatórios, então Maria Bianca não sai mais cedo.",
@@ -52,6 +58,62 @@ static const Proposicao PROPOSICOES[NUM_PROPOSICOES] = {
       "Arthur presenteia a caneta", "Maria Bianca fica desconfiada", "p -> q" },
 };
 
+static Proposicao g_proposicoes[MAX_PROPOSICOES];
+static int        g_numProposicoes = 0;
+static bool       g_proposicoesCarregadas = false;
+
+/**
+ * Carrega as proposicoes logicas a partir de um arquivo externo no formato
+ * "frase|p|q|resposta", usando fallback em memoria caso o arquivo falhe.
+ */
+static void GarantirProposicoesCarregadas(void) {
+    if (g_proposicoesCarregadas) return;
+    g_proposicoesCarregadas = true;
+    g_numProposicoes = 0;
+
+    FILE *arquivo = fopen(ARQUIVO_PROPOSICOES, "r");
+    if (arquivo) {
+        char linha[512];
+        while (fgets(linha, sizeof linha, arquivo) && g_numProposicoes < MAX_PROPOSICOES) {
+            size_t len = strlen(linha);
+            while (len > 0 && (linha[len - 1] == '\n' || linha[len - 1] == '\r')) {
+                linha[--len] = '\0';
+            }
+            if (len == 0 || linha[0] == '#') continue;
+
+            char *sep1 = strchr(linha, '|');
+            char *sep2 = sep1 ? strchr(sep1 + 1, '|') : NULL;
+            char *sep3 = sep2 ? strchr(sep2 + 1, '|') : NULL;
+            if (!sep1 || !sep2 || !sep3) continue;
+
+            *sep1 = '\0';
+            *sep2 = '\0';
+            *sep3 = '\0';
+
+            Proposicao *item = &g_proposicoes[g_numProposicoes];
+            snprintf(item->frase, sizeof item->frase, "%s", linha);
+            snprintf(item->p, sizeof item->p, "%s", sep1 + 1);
+            snprintf(item->q, sizeof item->q, "%s", sep2 + 1);
+            snprintf(item->resposta, sizeof item->resposta, "%s", sep3 + 1);
+            if (item->frase[0] && item->p[0] && item->q[0] && item->resposta[0]) {
+                g_numProposicoes++;
+            }
+        }
+        fclose(arquivo);
+    } else {
+        TraceLog(LOG_WARNING, "Nao foi possivel abrir %s; usando proposicoes padrao.", ARQUIVO_PROPOSICOES);
+    }
+
+    if (g_numProposicoes == 0) {
+        int fallbackCount = (int)(sizeof(PROPOSICOES_FALLBACK) / sizeof(PROPOSICOES_FALLBACK[0]));
+        if (fallbackCount > MAX_PROPOSICOES) fallbackCount = MAX_PROPOSICOES;
+        for (int i = 0; i < fallbackCount; i++) {
+            g_proposicoes[i] = PROPOSICOES_FALLBACK[i];
+        }
+        g_numProposicoes = fallbackCount;
+    }
+}
+
 enum { T_P, T_Q, T_NOT, T_AND, T_OR, T_IMP, T_IFF, T_LP, T_RP };
 static const char *TOKEN_TXT[9] = { "p", "q", "~", "^", "v", "->", "<->", "(", ")" };
 static const int BLOCO_TOKEN[9] = { T_P, T_Q, T_NOT, T_LP, T_RP, T_AND, T_OR, T_IMP, T_IFF };
@@ -81,47 +143,64 @@ typedef struct { const int *tok; int n; int pos; bool erro; bool p, q; } ParserF
 static bool PfIff(ParserFormula *ps);
 static bool PfUnario(ParserFormula *ps) {
     if (ps->pos >= ps->n) { ps->erro = true; return false; }
-    int t = ps->tok[ps->pos++];
-    if (t == T_NOT) return !PfUnario(ps);
-    if (t == T_P) return ps->p;
-    if (t == T_Q) return ps->q;
-    if (t == T_LP) {
-        bool v = PfIff(ps);
+    int tokenAtual = ps->tok[ps->pos++];
+    if (tokenAtual == T_NOT) return !PfUnario(ps);
+    if (tokenAtual == T_P) return ps->p;
+    if (tokenAtual == T_Q) return ps->q;
+    if (tokenAtual == T_LP) {
+        bool valor = PfIff(ps);
         if (ps->pos < ps->n && ps->tok[ps->pos] == T_RP) ps->pos++; else ps->erro = true;
-        return v;
+        return valor;
     }
     ps->erro = true;
     return false;
 }
 static bool PfE(ParserFormula *ps) {
-    bool v = PfUnario(ps);
-    while (!ps->erro && ps->pos < ps->n && ps->tok[ps->pos] == T_AND) { ps->pos++; bool r = PfUnario(ps); v = v && r; }
-    return v;
+    bool valor = PfUnario(ps);
+    while (!ps->erro && ps->pos < ps->n && ps->tok[ps->pos] == T_AND) {
+        ps->pos++;
+        bool ladoDireito = PfUnario(ps);
+        valor = valor && ladoDireito;
+    }
+    return valor;
 }
 static bool PfOu(ParserFormula *ps) {
-    bool v = PfE(ps);
-    while (!ps->erro && ps->pos < ps->n && ps->tok[ps->pos] == T_OR) { ps->pos++; bool r = PfE(ps); v = v || r; }
-    return v;
+    bool valor = PfE(ps);
+    while (!ps->erro && ps->pos < ps->n && ps->tok[ps->pos] == T_OR) {
+        ps->pos++;
+        bool ladoDireito = PfE(ps);
+        valor = valor || ladoDireito;
+    }
+    return valor;
 }
 static bool PfImp(ParserFormula *ps) {
-    bool v = PfOu(ps);
-    if (!ps->erro && ps->pos < ps->n && ps->tok[ps->pos] == T_IMP) { ps->pos++; bool r = PfImp(ps); v = !v || r; }
-    return v;
+    bool valor = PfOu(ps);
+    if (!ps->erro && ps->pos < ps->n && ps->tok[ps->pos] == T_IMP) {
+        ps->pos++;
+        bool ladoDireito = PfImp(ps);
+        valor = !valor || ladoDireito;
+    }
+    return valor;
 }
 static bool PfIff(ParserFormula *ps) {
-    bool v = PfImp(ps);
-    while (!ps->erro && ps->pos < ps->n && ps->tok[ps->pos] == T_IFF) { ps->pos++; bool r = PfImp(ps); v = (v == r); }
-    return v;
+    bool valor = PfImp(ps);
+    while (!ps->erro && ps->pos < ps->n && ps->tok[ps->pos] == T_IFF) {
+        ps->pos++;
+        bool ladoDireito = PfImp(ps);
+        valor = (valor == ladoDireito);
+    }
+    return valor;
 }
 
+// Calcula a tabela-verdade de 4 bits da formula tokenizada para comparar equivalencias logicas.
 static bool TabelaVerdade(const int *tok, int n, int *tabela) {
     *tabela = 0;
     if (n <= 0) return false;
     for (int i = 0; i < 4; i++) {
         ParserFormula ps = { tok, n, 0, false, (i & 2) != 0, (i & 1) != 0 };
-        bool v = PfIff(&ps);
+        bool avaliado = PfIff(&ps);
         if (ps.erro || ps.pos != n) return false;
-        if (v) *tabela |= (1 << i);
+        if (avaliado) *tabela |= (1 << i);
     }
     return true;
 }
@@ -234,9 +313,9 @@ static void DesenharParticulasDica(void) {
         pt->vel.y += 220.0f * dt;
         pt->pos.x += pt->vel.x * dt;
         pt->pos.y += pt->vel.y * dt;
-        float a = pt->vida / pt->vidaMax;
-        if (a < 0.0f) a = 0.0f;
-        DrawRectangleRec(UIParaTela((Rectangle){ pt->pos.x, pt->pos.y, 3, 3 }), Fade(pt->cor, a));
+        float opacidade = pt->vida / pt->vidaMax;
+        if (opacidade < 0.0f) opacidade = 0.0f;
+        DrawRectangleRec(UIParaTela((Rectangle){ pt->pos.x, pt->pos.y, 3, 3 }), Fade(pt->cor, opacidade));
     }
 }
 
@@ -296,8 +375,9 @@ static void EnviarDica(void) {
         TocarSomDica(g_dicaSndErro, 1.4f);
         return;
     }
+    GarantirProposicoesCarregadas();
     int certa[DICA_MAX_TOKENS];
-    int nCerta = TokenizarFormula(PROPOSICOES[g_dicaAtual].resposta, certa, DICA_MAX_TOKENS);
+    int nCerta = TokenizarFormula(g_proposicoes[g_dicaAtual].resposta, certa, DICA_MAX_TOKENS);
     TabelaVerdade(certa, nCerta, &tabCerta);
     FinalizarDica(tabUser == tabCerta, false);
 }
@@ -468,7 +548,8 @@ static void DesenharDicaConteudo(const char *suspectName) {
     Color verdeClaro  = { 120, 190, 140, 255 };
     Vector2 mouse = RayCanvasGetMousePosition();
 
-    const Proposicao *p = &PROPOSICOES[g_dicaAtual];
+    GarantirProposicoesCarregadas();
+    const Proposicao *p = &g_proposicoes[g_dicaAtual];
     float x = DICA_PAINEL.x + 6;
     float y = DICA_PAINEL.y;
     float largura = DICA_PAINEL.width - 12;
@@ -718,6 +799,7 @@ static void DesenharDicaConteudo(const char *suspectName) {
 void LogicHintInit(Texture2D iconAceso) {
     g_iconAceso = iconAceso;
     g_dicaAberta = false;
+    GarantirProposicoesCarregadas();
 }
 
 void LogicHintResetDay(void) {
@@ -754,11 +836,12 @@ bool LogicHintIsOpen(void) {
 
 void LogicHintOpen(bool dialogLoaded, bool *tutDicaVisto) {
     if (!LogicHintIsAvailable(dialogLoaded) || g_dicaAberta) return;
+    GarantirProposicoesCarregadas();
     GarantirSonsDica();
-    unsigned todas = (1u << NUM_PROPOSICOES) - 1u;
+    unsigned todas = (g_numProposicoes >= 32) ? ~0u : ((1u << g_numProposicoes) - 1u);
     if ((g_dicaSorteadas & todas) == todas) g_dicaSorteadas = 0;
-    int livres[NUM_PROPOSICOES], nLivres = 0;
-    for (int i = 0; i < NUM_PROPOSICOES; i++) if (!(g_dicaSorteadas & (1u << i))) livres[nLivres++] = i;
+    int livres[MAX_PROPOSICOES], nLivres = 0;
+    for (int i = 0; i < g_numProposicoes; i++) if (!(g_dicaSorteadas & (1u << i))) livres[nLivres++] = i;
     g_dicaAtual = livres[GetRandomValue(0, nLivres - 1)];
     g_dicaSorteadas |= (1u << g_dicaAtual);
     g_dicaPagina = 0;
@@ -874,10 +957,10 @@ void LogicHintDraw(const char *suspectName) {
     if (!g_dicaAberta) return;
     bool tremendo = g_dicaShake > 0.0f;
     if (tremendo) {
-        float a = g_dicaShakeAmp * (g_dicaShake / 0.3f > 1.0f ? 1.0f : g_dicaShake / 0.3f);
-        float tt = (float)GetTime() * 70.0f;
+        float amplitude = g_dicaShakeAmp * (g_dicaShake / 0.3f > 1.0f ? 1.0f : g_dicaShake / 0.3f);
+        float tempoShake = (float)GetTime() * 70.0f;
         rlPushMatrix();
-        rlTranslatef(sinf(tt) * a, cosf(tt * 1.3f) * a * 0.5f, 0.0f);
+        rlTranslatef(sinf(tempoShake) * amplitude, cosf(tempoShake * 1.3f) * amplitude * 0.5f, 0.0f);
     }
     DesenharDicaConteudo(suspectName);
     if (tremendo) rlPopMatrix();

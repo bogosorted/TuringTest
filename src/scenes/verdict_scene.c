@@ -53,7 +53,17 @@ static const char *TEXTO_INTRO =
     "Um deles não é humano. Você tem uma bala.\n\n"
     "Quem é a IA infiltrada?";
 
-typedef enum { ESTADO_INTRO = 0, ESTADO_MIRANDO, ESTADO_TIRO, ESTADO_FINAL, ESTADO_JORNALISTA, ESTADO_PONTUACAO, ESTADO_FOTO, ESTADO_MURAL } EstadoVeredito;
+typedef enum {
+    ESTADO_INTRO = 0,
+    ESTADO_MIRANDO,
+    ESTADO_TIRO,
+    ESTADO_FINAL,
+    ESTADO_JORNALISTA,
+    ESTADO_PONTUACAO,
+    ESTADO_FOTO,
+    ESTADO_MURAL,
+    ESTADO_ESCOLHA_FIM
+} EstadoVeredito;
 
 static const Color TONS[5] = {
     { 0, 0, 0, 255 }, { 32, 29, 31, 255 }, { 125, 112, 113, 255 }, { 189, 181, 168, 255 }, { 255, 242, 230, 255 }
@@ -105,6 +115,7 @@ static float     g_fimGrito = -1.0f; // quando o grito terminou (-1 = ainda toca
 static bool      g_textoCompleto;   // clique pula a subida do texto
 static bool      g_pontuacaoCompleta;
 static bool      g_tentarDeNovo;
+static bool      g_sairDoJogo;
 static char      g_textoFinal[1024];
 
 typedef struct {
@@ -591,12 +602,59 @@ bool VerdictSceneShouldRestart(void) {
     return g_tentarDeNovo;
 }
 
+bool VerdictSceneShouldClose(void) {
+    return g_sairDoJogo;
+}
+
 bool VerdictSceneSuspenseAtivo(void) {
     return g_musSuspenseCarregada &&
            (g_estado == ESTADO_INTRO || g_estado == ESTADO_MIRANDO || g_estado == ESTADO_TIRO);
 }
 
+#define ARQUIVO_PONTUACAO "assets/data/pontuacao_veredito.txt"
+
+// Parametros de pontuacao carregados de arquivo externo (assets/data/pontuacao_veredito.txt).
+typedef struct {
+    int ptsVereditoCorreto;
+    int ptsChecklistAcerto;
+    int penalidadeChecklistErro;
+    int ptsEvidencia;
+    int ptsDicaLivre;
+    int ptsTokenLivre;
+    int tetoTokens;
+    int limiarFinalBom;
+} ConfigPontuacao;
+
+static ConfigPontuacao g_cfgPontuacao = { 1500, 200, 100, 250, 200, 25, 300, 3200 };
+
+static void CarregarConfigPontuacao(const char *caminho) {
+    g_cfgPontuacao = (ConfigPontuacao){ 1500, 200, 100, 250, 200, 25, 300, 3200 };
+    FILE *arquivo = fopen(caminho, "r");
+    if (!arquivo) {
+        TraceLog(LOG_WARNING, "Nao foi possivel abrir %s; usando pontuacao padrao.", caminho);
+        return;
+    }
+    char linha[128];
+    while (fgets(linha, sizeof linha, arquivo)) {
+        if (linha[0] == '#' || linha[0] == '\n' || linha[0] == '\r') continue;
+        char chave[64] = "";
+        int valor = 0;
+        if (sscanf(linha, "%63[^=]=%d", chave, &valor) == 2) {
+            if (strcmp(chave, "PONTOS_VEREDITO_CORRETO") == 0 && valor >= 0)      g_cfgPontuacao.ptsVereditoCorreto = valor;
+            else if (strcmp(chave, "PONTOS_CHECKLIST_ACERTO") == 0 && valor >= 0) g_cfgPontuacao.ptsChecklistAcerto = valor;
+            else if (strcmp(chave, "PENALIDADE_CHECKLIST_ERRO") == 0 && valor >= 0) g_cfgPontuacao.penalidadeChecklistErro = valor;
+            else if (strcmp(chave, "PONTOS_EVIDENCIA") == 0 && valor >= 0)        g_cfgPontuacao.ptsEvidencia = valor;
+            else if (strcmp(chave, "PONTOS_DICA_LIVRE") == 0 && valor >= 0)       g_cfgPontuacao.ptsDicaLivre = valor;
+            else if (strcmp(chave, "PONTOS_TOKEN_LIVRE") == 0 && valor >= 0)      g_cfgPontuacao.ptsTokenLivre = valor;
+            else if (strcmp(chave, "TETO_PONTOS_TOKENS") == 0 && valor >= 0)      g_cfgPontuacao.tetoTokens = valor;
+            else if (strcmp(chave, "LIMIAR_FINAL_BOM") == 0 && valor >= 0)        g_cfgPontuacao.limiarFinalBom = valor;
+        }
+    }
+    fclose(arquivo);
+}
+
 bool InitVerdictScene(void) {
+    CarregarConfigPontuacao(ARQUIVO_PONTUACAO);
     g_estado = ESTADO_INTRO;
     g_tempo = 0.0f;
     g_alvo = -1;
@@ -604,6 +662,7 @@ bool InitVerdictScene(void) {
     g_hover = g_hoverAnt = -1;
     g_gritou = false;
     g_tentarDeNovo = false;
+    g_sairDoJogo = false;
     g_armaX = 0.0f;
     g_recuo = 0.0f;
 
@@ -712,7 +771,7 @@ static void CalcularESalvarPontuacao(void) {
 
     // 1) Veredito correto
     bool acertouVeredito = (g_alvo == AI_INDEX);
-    int ptsVeredito = acertouVeredito ? 1500 : 0;
+    int ptsVeredito = acertouVeredito ? g_cfgPontuacao.ptsVereditoCorreto : 0;
 
     // 2) Checklist marcado com base nos comportamentos observaveis nos dialogos de cada funcionario:
     //    0: Inverteu ordem, 1: Esqueceu detalhes/rotina, 2: Falas robotizadas/padronizadas, 3: Inventou fatos/normas,
@@ -735,7 +794,8 @@ static void CalcularESalvarPontuacao(void) {
             else                          errosChecklist++;
         }
     }
-    int ptsChecklist = acertosChecklist * 200 - errosChecklist * 100;
+    int ptsChecklist = acertosChecklist * g_cfgPontuacao.ptsChecklistAcerto
+                     - errosChecklist * g_cfgPontuacao.penalidadeChecklistErro;
     if (ptsChecklist < 0) ptsChecklist = 0;
 
     // 3) Evidencias coletadas
@@ -747,16 +807,16 @@ static void CalcularESalvarPontuacao(void) {
             if (GameStateTemEvidencia(s, id)) evCount++;
         }
     }
-    int ptsEv = evCount * 250;
+    int ptsEv = evCount * g_cfgPontuacao.ptsEvidencia;
 
     // 4) Dicas nao utilizadas (max 3 na run)
     int dicasLivres = GameStateGetUnusedHintsCount();
-    int ptsDicas    = dicasLivres * 200;
+    int ptsDicas    = dicasLivres * g_cfgPontuacao.ptsDicaLivre;
 
     // 5) Tokens restantes (usar ferramentas consome tokens, reduzindo este bonus)
     int tokensLivres = GameStateGetRemainingTokensTotal();
-    int ptsTokens    = tokensLivres * 25;
-    if (ptsTokens > 300) ptsTokens = 300;
+    int ptsTokens    = tokensLivres * g_cfgPontuacao.ptsTokenLivre;
+    if (ptsTokens > g_cfgPontuacao.tetoTokens) ptsTokens = g_cfgPontuacao.tetoTokens;
 
     int toolsUsed = GameStateCountSpecialToolsUsed();
 
@@ -780,7 +840,7 @@ static void CalcularESalvarPontuacao(void) {
     // Regras garantidas dos 3 finais:
     // - Final Ruim:   Veredito incorreto.
     // - Final Bom:    Veredito correto + marcou checklist (>=2, sem spam cego) + evitou abuso de ferramentas (<=1 usada)
-    //                 + coletou evidencias (>=2) + atingiu pontuacao alta (>= SCORE_LIMIAR_FINAL_BOM).
+    //                 + coletou evidencias (>=2) + atingiu pontuacao alta (>= g_cfgPontuacao.limiarFinalBom).
     // - Final Neutro: Veredito correto, mas faltou pontuacao alta / checklist / evidencias / abusou de ferramentas.
     bool checklistValido = (acertosChecklist >= 2) && (errosChecklist <= 2);
     bool evitouFerramentas = (toolsUsed <= 1);
@@ -788,7 +848,7 @@ static void CalcularESalvarPontuacao(void) {
 
     if (!acertouVeredito) {
         g_tipoFinal = TIPO_FINAL_RUIM;
-    } else if (checklistValido && evitouFerramentas && temEvidencias && g_scoreTotal >= SCORE_LIMIAR_FINAL_BOM) {
+    } else if (checklistValido && evitouFerramentas && temEvidencias && g_scoreTotal >= g_cfgPontuacao.limiarFinalBom) {
         g_tipoFinal = TIPO_FINAL_BOM;
     } else {
         g_tipoFinal = TIPO_FINAL_NEUTRO;
@@ -1235,6 +1295,69 @@ static void DesenharPontuacaoFinal(void) {
     }
 }
 
+// Tela final perguntando ao jogador se deseja jogar novamente ou sair do jogo.
+static void DesenharEscolhaFim(void) {
+    static int hoverAnt = -1;
+    Vector2 mouse = MouseVirtual();
+    Rectangle ref = ParaTela((Rectangle){ 0, 0, 10, 10 });
+    float escala = ref.height / 10.0f;
+
+    Rectangle painel = { 145.0f, 92.0f, 350.0f, 176.0f };
+    DrawRectangleRec(ParaTela((Rectangle){ painel.x + 3.0f, painel.y + 3.0f, painel.width, painel.height }), Fade(BLACK, 0.7f));
+    DrawRectangleRec(ParaTela(painel), TONS[1]);
+    DrawRectangleLinesEx(ParaTela(painel), 2.0f * escala, TONS[3]);
+
+    const char *titulo = "INSPECAO ENCERRADA";
+    const char *pergunta = "Deseja jogar novamente ou fechar o jogo?";
+    int tamTit = (int)(16.0f * escala);
+    int tamPerg = (int)(11.0f * escala);
+
+    Rectangle rTit = ParaTela((Rectangle){ painel.x, painel.y + 24.0f, painel.width, 20.0f });
+    DrawText(titulo, (int)(rTit.x + (rTit.width - MeasureText(titulo, tamTit)) / 2.0f), (int)rTit.y, tamTit, COR_CLARA);
+
+    Rectangle rPerg = ParaTela((Rectangle){ painel.x, painel.y + 56.0f, painel.width, 16.0f });
+    DrawText(pergunta, (int)(rPerg.x + (rPerg.width - MeasureText(pergunta, tamPerg)) / 2.0f), (int)rPerg.y, tamPerg, TONS[3]);
+
+    Rectangle btnJogar = { painel.x + 28.0f,  painel.y + 102.0f, 138.0f, 38.0f };
+    Rectangle btnSair  = { painel.x + 184.0f, painel.y + 102.0f, 138.0f, 38.0f };
+
+    bool interativo = !RayCanvasInputBlocked() && (g_tempo > 0.25f);
+    bool hovJogar = interativo && CheckCollisionPointRec(mouse, btnJogar);
+    bool hovSair  = interativo && CheckCollisionPointRec(mouse, btnSair);
+    int hovAtual = hovJogar ? 0 : (hovSair ? 1 : -1);
+    if (hovAtual >= 0 && hovAtual != hoverAnt) {
+        Tocar(g_sndHover, 0.35f);
+    }
+    hoverAnt = hovAtual;
+    SetMouseCursor((hovAtual >= 0) ? MOUSE_CURSOR_POINTING_HAND : MOUSE_CURSOR_DEFAULT);
+
+    // Botao Jogar Novamente
+    DrawRectangleRec(ParaTela(btnJogar), hovJogar ? COR_CLARA : TONS[3]);
+    DrawRectangleLinesEx(ParaTela(btnJogar), 1.6f * escala, COR_CLARA);
+    int tamBtn = (int)(10.5f * escala);
+    const char *lblJogar = "JOGAR NOVAMENTE";
+    Rectangle rtJogar = ParaTela(btnJogar);
+    DrawText(lblJogar, (int)(rtJogar.x + (rtJogar.width - MeasureText(lblJogar, tamBtn)) / 2.0f),
+             (int)(rtJogar.y + (rtJogar.height - tamBtn) / 2.0f), tamBtn, TONS[1]);
+
+    // Botao Sair do Jogo
+    Color corSairBg = hovSair ? UI_COR_NEGACAO : UI_COR_NEGACAO_FUNDO;
+    DrawRectangleRec(ParaTela(btnSair), corSairBg);
+    DrawRectangleLinesEx(ParaTela(btnSair), 1.6f * escala, UI_COR_NEGACAO_CLARO);
+    const char *lblSair = "FECHAR O JOGO";
+    Rectangle rtSair = ParaTela(btnSair);
+    DrawText(lblSair, (int)(rtSair.x + (rtSair.width - MeasureText(lblSair, tamBtn)) / 2.0f),
+             (int)(rtSair.y + (rtSair.height - tamBtn) / 2.0f), tamBtn, COR_CLARA);
+
+    if (interativo) {
+        if ((hovJogar && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_J)) {
+            g_tentarDeNovo = true;
+        } else if ((hovSair && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) || IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_S)) {
+            g_sairDoJogo = true;
+        }
+    }
+}
+
 // Quebra "texto" em linhas que cabem em maxW (pixels de tela); devolve quantas linhas
 static int QuebrarLinhas(const char *texto, int tam, float maxW, char linhas[][128], int maxLinhas) {
     int n = 0;
@@ -1420,8 +1543,8 @@ void UpdateDrawVerdictScene(void) {
         g_hoverAnt = g_hover;
 
         for (int i = 0; i < 3; i++) {
-            Rectangle a = AreaSuspeito(i);
-            a.y += sinf((float)GetTime() * 1.1f + i * 2.0f) * 0.8f;   // respiracao
+            Rectangle areaSuspeito = AreaSuspeito(i);
+            areaSuspeito.y += sinf((float)GetTime() * 1.1f + i * 2.0f) * 0.8f;   // respiracao
             Rectangle src = { 0, 0, (float)g_sil[i].width, (float)g_sil[i].height };
             // sombra no chao
             DrawEllipse((int)ParaTela((Rectangle){ SUSPEITO_POS[i].x, SUSPEITO_POS[i].y, 0, 0 }).x,
@@ -1439,11 +1562,11 @@ void UpdateDrawVerdictScene(void) {
                     { -off * 0.7f,  off * 0.7f }, { off * 0.7f,  off * 0.7f }
                 };
                 for (int d = 0; d < 8; d++) {
-                    Rectangle o = { a.x + offs[d].x, a.y + offs[d].y, a.width, a.height };
-                    DrawTexturePro(sb, src, ParaTela(o), (Vector2){ 0, 0 }, 0.0f, corOut);
+                    Rectangle offsetRect = { areaSuspeito.x + offs[d].x, areaSuspeito.y + offs[d].y, areaSuspeito.width, areaSuspeito.height };
+                    DrawTexturePro(sb, src, ParaTela(offsetRect), (Vector2){ 0, 0 }, 0.0f, corOut);
                 }
             }
-            DrawTexturePro(g_sil[i], src, ParaTela(a), (Vector2){ 0, 0 }, 0.0f, WHITE);
+            DrawTexturePro(g_sil[i], src, ParaTela(areaSuspeito), (Vector2){ 0, 0 }, 0.0f, WHITE);
         }
 
         // Pergunta e nome de quem esta na mira
@@ -1454,10 +1577,10 @@ void UpdateDrawVerdictScene(void) {
         Rectangle rt = ParaTela((Rectangle){ 0, 3, VIRTUAL_W, 16 });
         DrawText(titulo, (int)(rt.x + (rt.width - MeasureText(titulo, tt)) / 2.0f), (int)rt.y, tt, COR_CLARA);
         if (g_hover >= 0) {
-            Rectangle a = AreaSuspeito(g_hover);
+            Rectangle areaHover = AreaSuspeito(g_hover);
             int tn = (int)(10 * escala);
             float wv = MeasureText(NOMES[g_hover], tn) / escala + 12.0f;
-            Rectangle placa = { SUSPEITO_POS[g_hover].x - wv / 2.0f, a.y - 18.0f, wv, 14.0f };
+            Rectangle placa = { SUSPEITO_POS[g_hover].x - wv / 2.0f, areaHover.y - 18.0f, wv, 14.0f };
             Rectangle pt = ParaTela(placa);   // so o nome, sem caixa
             DrawText(NOMES[g_hover], (int)(pt.x + 6 * escala + 1), (int)(pt.y + (pt.height - tn) / 2.0f + 1), tn, BLACK);
             DrawText(NOMES[g_hover], (int)(pt.x + 6 * escala), (int)(pt.y + (pt.height - tn) / 2.0f), tn, COR_CLARA);
@@ -1478,13 +1601,13 @@ void UpdateDrawVerdictScene(void) {
 
         // Mira no lugar do cursor
         Rectangle pm = ParaTela((Rectangle){ mouse.x, mouse.y, 0, 0 });
-        float r = 6.0f * escala;
+        float raioMira = 6.0f * escala;
         Color corMira = g_hover >= 0 ? (Color){ 196, 72, 72, 255 } : COR_CLARA;
-        DrawCircleLines((int)pm.x, (int)pm.y, r, corMira);
-        DrawLineEx((Vector2){ pm.x - r * 1.8f, pm.y }, (Vector2){ pm.x - r * 0.6f, pm.y }, 1.5f * escala, corMira);
-        DrawLineEx((Vector2){ pm.x + r * 0.6f, pm.y }, (Vector2){ pm.x + r * 1.8f, pm.y }, 1.5f * escala, corMira);
-        DrawLineEx((Vector2){ pm.x, pm.y - r * 1.8f }, (Vector2){ pm.x, pm.y - r * 0.6f }, 1.5f * escala, corMira);
-        DrawLineEx((Vector2){ pm.x, pm.y + r * 0.6f }, (Vector2){ pm.x, pm.y + r * 1.8f }, 1.5f * escala, corMira);
+        DrawCircleLines((int)pm.x, (int)pm.y, raioMira, corMira);
+        DrawLineEx((Vector2){ pm.x - raioMira * 1.8f, pm.y }, (Vector2){ pm.x - raioMira * 0.6f, pm.y }, 1.5f * escala, corMira);
+        DrawLineEx((Vector2){ pm.x + raioMira * 0.6f, pm.y }, (Vector2){ pm.x + raioMira * 1.8f, pm.y }, 1.5f * escala, corMira);
+        DrawLineEx((Vector2){ pm.x, pm.y - raioMira * 1.8f }, (Vector2){ pm.x, pm.y - raioMira * 0.6f }, 1.5f * escala, corMira);
+        DrawLineEx((Vector2){ pm.x, pm.y + raioMira * 0.6f }, (Vector2){ pm.x, pm.y + raioMira * 1.8f }, 1.5f * escala, corMira);
 
         // Clarao da bala saindo do cano
         if (!mirando) {
@@ -1538,8 +1661,11 @@ void UpdateDrawVerdictScene(void) {
             }
         } else if (g_estado == ESTADO_MURAL) {
             if (MuralUpdateDraw(1.0f, g_sndHover)) {
-                g_tentarDeNovo = true;
+                g_estado = ESTADO_ESCOLHA_FIM;
+                g_tempo = 0.0f;
             }
+        } else if (g_estado == ESTADO_ESCOLHA_FIM) {
+            DesenharEscolhaFim();
         }
     }
 

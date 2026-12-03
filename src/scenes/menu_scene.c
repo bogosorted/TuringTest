@@ -17,6 +17,14 @@
 #define TELA_W UI_VIRTUAL_W
 #define TELA_H UI_VIRTUAL_H
 
+// Opcoes do menu principal mapeadas para switch-case
+typedef enum {
+    MENU_BTN_JOGAR = 0,
+    MENU_BTN_RANKING,
+    MENU_BTN_OPCOES,
+    MENU_BTN_SAIR
+} MenuBotao;
+
 // Animacao do escritorio (GIF 640x360, fica embaixo de tudo)
 static Image     g_animImagem;          // todos os quadros do GIF na memoria
 static Texture2D g_animTextura;         // quadro que esta sendo mostrado
@@ -655,10 +663,12 @@ static void UpdateMenuButtons(void) {
 
         if (!RayCanvasInputBlocked() && !g_esperarSoltarMouse && g_hover[i] &&
             (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsMouseButtonReleased(MOUSE_BUTTON_LEFT))) {
-            if (i == 0)      OnClickPlay();
-            else if (i == 1) OnClickRanking();
-            else if (i == 2) OnClickOptions();
-            else if (i == 3) OnClickExit();
+            switch ((MenuBotao)i) {
+                case MENU_BTN_JOGAR:   OnClickPlay();    break;
+                case MENU_BTN_RANKING: OnClickRanking(); break;
+                case MENU_BTN_OPCOES:  OnClickOptions(); break;
+                case MENU_BTN_SAIR:    OnClickExit();    break;
+            }
         }
     }
 
@@ -764,8 +774,8 @@ static void UpdateDrawOpcoes(void) {
     g_opcoesAnim += (alvo - g_opcoesAnim) * fminf(dt * 9.0f, 1.0f);
     if (!g_opcoesAbertas && g_opcoesAnim < 0.01f) { g_opcoesAnim = 0.0f; return; }
 
-    float a = g_opcoesAnim;
-    bool interativo = g_opcoesAbertas && a > 0.5f && !RayCanvasInputBlocked();
+    float anim = g_opcoesAnim;
+    bool interativo = g_opcoesAbertas && anim > 0.5f && !RayCanvasInputBlocked();
 
     if (g_opcoesAbertas && !OptionsUiModalAberto() && IsKeyPressed(KEY_ESCAPE)) {
         FecharOpcoes();
@@ -773,7 +783,7 @@ static void UpdateDrawOpcoes(void) {
     }
 
     // Titulo
-    TextoOpcoes("OPÇÕES", OPC_LABEL_X, OPC_Y_TITULO, 30.0f, Fade((Color){ 189, 181, 168, 255 }, a));
+    TextoOpcoes("OPÇÕES", OPC_LABEL_X, OPC_Y_TITULO, 30.0f, Fade((Color){ 189, 181, 168, 255 }, anim));
 
     // Musica, efeitos e paleta (texto claro sobre o painel escuro)
     OptionsUiEstilo est = {
@@ -794,7 +804,7 @@ static void UpdateDrawOpcoes(void) {
         .nomePaleta      = { 255, 242, 230, 255 },
         .amostraBorda    = { 125, 112, 113, 255 },
     };
-    bool algumHover = OptionsUiUpdateDraw(&LAYOUT_OPCOES, &est, a, interativo, TocarSomHover);
+    bool algumHover = OptionsUiUpdateDraw(&LAYOUT_OPCOES, &est, anim, interativo, TocarSomHover);
 
     // Botao Voltar (mesmo sprite dos botoes do menu)
     float bw = (float)g_botao.width * BOTAO_ESCALA;
@@ -808,16 +818,16 @@ static void UpdateDrawOpcoes(void) {
     }
     g_voltarHoverAnt = hoverVoltar;
 
-    DesenharTexturaRect(g_botao, (Rectangle){ bVoltar.x + 3.0f, bVoltar.y + 4.0f, bw, bh }, Fade(BLACK, 0.45f * a));
+    DesenharTexturaRect(g_botao, (Rectangle){ bVoltar.x + 3.0f, bVoltar.y + 4.0f, bw, bh }, Fade(BLACK, 0.45f * anim));
     if (hoverVoltar) {
-        Color corOut = Fade((Color){ 255, 242, 230, 235 }, a);
+        Color corOut = Fade((Color){ 255, 242, 230, 235 }, anim);
         DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ bVoltar.x - 1.5f, bVoltar.y,        bw, bh }, corOut);
         DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ bVoltar.x + 1.5f, bVoltar.y,        bw, bh }, corOut);
         DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ bVoltar.x,        bVoltar.y - 1.5f, bw, bh }, corOut);
         DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ bVoltar.x,        bVoltar.y + 1.5f, bw, bh }, corOut);
     }
-    DesenharTexturaRect(g_botao, bVoltar, Fade(hoverVoltar ? (Color){ 215, 208, 200, 255 } : WHITE, a));
-    if (a > 0.6f) DesenharTextoBotao("Voltar", bVoltar, hoverVoltar, 0.0f);
+    DesenharTexturaRect(g_botao, bVoltar, Fade(hoverVoltar ? (Color){ 215, 208, 200, 255 } : WHITE, anim));
+    if (anim > 0.6f) DesenharTextoBotao("Voltar", bVoltar, hoverVoltar, 0.0f);
 
     if (hoverVoltar && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         FecharOpcoes();
@@ -828,20 +838,20 @@ static void UpdateDrawOpcoes(void) {
     }
 }
 
-static void DesenharBotaoPainel(const char *texto, float x, float y, float a, bool hover) {
+static void DesenharBotaoPainel(const char *texto, float posX, float posY, float anim, bool hover) {
     float bw = (float)g_botao.width * BOTAO_ESCALA;
     float bh = (float)g_botao.height * BOTAO_ESCALA;
-    Rectangle b = { x, y, bw, bh };
-    DesenharTexturaRect(g_botao, (Rectangle){ b.x + 3.0f, b.y + 4.0f, bw, bh }, Fade(BLACK, 0.45f * a));
+    Rectangle botaoRect = { posX, posY, bw, bh };
+    DesenharTexturaRect(g_botao, (Rectangle){ botaoRect.x + 3.0f, botaoRect.y + 4.0f, bw, bh }, Fade(BLACK, 0.45f * anim));
     if (hover) {
-        Color corOut = Fade((Color){ 255, 242, 230, 235 }, a);
-        DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ b.x - 1.5f, b.y,        bw, bh }, corOut);
-        DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ b.x + 1.5f, b.y,        bw, bh }, corOut);
-        DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ b.x,        b.y - 1.5f, bw, bh }, corOut);
-        DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ b.x,        b.y + 1.5f, bw, bh }, corOut);
+        Color corOut = Fade((Color){ 255, 242, 230, 235 }, anim);
+        DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ botaoRect.x - 1.5f, botaoRect.y,        bw, bh }, corOut);
+        DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ botaoRect.x + 1.5f, botaoRect.y,        bw, bh }, corOut);
+        DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ botaoRect.x,        botaoRect.y - 1.5f, bw, bh }, corOut);
+        DesenharTexturaRect(g_botaoSilhueta, (Rectangle){ botaoRect.x,        botaoRect.y + 1.5f, bw, bh }, corOut);
     }
-    DesenharTexturaRect(g_botao, b, Fade(hover ? (Color){ 215, 208, 200, 255 } : WHITE, a));
-    if (a > 0.6f) DesenharTextoBotao(texto, b, hover, 0.0f);
+    DesenharTexturaRect(g_botao, botaoRect, Fade(hover ? (Color){ 215, 208, 200, 255 } : WHITE, anim));
+    if (anim > 0.6f) DesenharTextoBotao(texto, botaoRect, hover, 0.0f);
 }
 
 static void UpdateDrawRanking(void) {
@@ -851,8 +861,8 @@ static void UpdateDrawRanking(void) {
     g_rankingAnim += (alvo - g_rankingAnim) * fminf(dt * 9.0f, 1.0f);
     if (!g_rankingAberto && g_rankingAnim < 0.01f) { g_rankingAnim = 0.0f; return; }
 
-    float a = g_rankingAnim;
-    bool pediuVoltar = MuralUpdateDraw(a, g_sndHover);
+    float anim = g_rankingAnim;
+    bool pediuVoltar = MuralUpdateDraw(anim, g_sndHover);
     if (pediuVoltar && g_rankingAberto && !g_esperarSoltarMouse) {
         FecharRanking();
     }
