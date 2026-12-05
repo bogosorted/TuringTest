@@ -5089,8 +5089,8 @@ static void DrawInterrogationTexts(void) {
     }
     if (!EhTela3DExpandida()) {
         char bufTokens[32];
-        if (global_infinite_tokens || SettingsGetDevMode()) sprintf(bufTokens, "Tokens: infinitos");
-        else                                                sprintf(bufTokens, "Tokens: %d", global_tokens);
+        if (global_infinite_tokens || SettingsGetDevMode()) snprintf(bufTokens, sizeof bufTokens, "Tokens: infinitos");
+        else                                                snprintf(bufTokens, sizeof bufTokens, "Tokens: %d", global_tokens);
 
         bool semTokensAlerta = (!global_infinite_tokens && !SettingsGetDevMode() && global_tokens == 0) || (g_alertaFerramentaTimer > 0.0f);
         Rectangle tokenBadge = { 196, 232, 97, 16 };
@@ -8442,8 +8442,9 @@ static void UpdateGameplay(void) {
                                             !(SettingsGetDevMode() && SettingsGetDevUnlockUpperFloors());
                     g_elevadorAberto = true;
                 } else if (tRes.objetoId && strncmp(tRes.objetoId, "subsolo_modelo_", 15) == 0) {
-                    int mIdx = atoi(tRes.objetoId + 15);
-                    if (mIdx >= 0 && mIdx < 4) {
+                    char *fimIdx = NULL;
+                    int mIdx = (int)strtol(tRes.objetoId + 15, &fimIdx, 10);
+                    if (fimIdx != tRes.objetoId + 15 && mIdx >= 0 && mIdx < 4) {
                         PlayerPreviewAnim novaAnim = TerreoSubsoloCiclarAnim(mIdx);
                         static const char *NOMES_MOD[4] = {
                             "Masc. A (Sobretudo + Óculos)",
@@ -8460,8 +8461,9 @@ static void UpdateGameplay(void) {
                         DispararMonologoInterno(s_msgSubsolo);
                     }
                 } else if (tRes.objetoId && strncmp(tRes.objetoId, "subsolo2_modelo_", 16) == 0) {
-                    int mIdx = atoi(tRes.objetoId + 16);
-                    if (mIdx >= 0 && mIdx < 6) {
+                    char *fimIdx = NULL;
+                    int mIdx = (int)strtol(tRes.objetoId + 16, &fimIdx, 10);
+                    if (fimIdx != tRes.objetoId + 16 && mIdx >= 0 && mIdx < 6) {
                         PlayerPreviewAnim novaAnim = TerreoSubsolo2CiclarAnim(mIdx);
                         static const char *NOMES_MOD2[6] = {
                             "Estilo 1: Pixar / Arcane (Estilizado 3D)",

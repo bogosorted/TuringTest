@@ -538,6 +538,7 @@ static void DesenharChipProposicao(Rectangle rVirt, const char *simbolo, const c
 }
 
 static void DesenharDicaConteudo(const char *suspectName) {
+    (void)suspectName;
     Color corEscura   = {  32,  29,  31, 255 };
     Color corFundo    = { 125, 112, 113, 252 };
     Color corClaro    = { 160, 147, 142, 255 };
@@ -750,7 +751,6 @@ static void DesenharDicaConteudo(const char *suspectName) {
         DesenharBotaoDicaT(rE, "Enviar", 12, CheckCollisionPointRec(mouse, UIParaTela(rE)),
                            verde, verdeHover, verdeClaro, corBranco, corBranco);
     } else {
-        const char *nome = (suspectName && suspectName[0]) ? suspectName : "este funcionário";
         bool acertou = (g_dicaEstado == 1);
         Rectangle badge = { x, y + 152, largura, 90 };
         Color badgeFundo = acertou ? verde : UI_COR_NEGACAO_FUNDO;

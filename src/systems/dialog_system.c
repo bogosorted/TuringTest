@@ -54,7 +54,15 @@ bool LoadDialogTree(const char *filepath, DialogTree *tree) {
         if (strncmp(line, "NPC: ", 5) == 0) {
             strncpy(tree->npc_id, line + 5, MAX_ID_LENGTH - 1);
         } else if (strncmp(line, "DIA: ", 5) == 0) {
-            tree->day = atoi(line + 5);
+            {
+                char *fim = NULL;
+                long dia = strtol(line + 5, &fim, 10);
+                if (fim == line + 5 || dia < 1 || dia > 3) {
+                    TraceLog(LOG_WARNING, "DIA invalido em %s: '%s'", filepath, line + 5);
+                    dia = 1;
+                }
+                tree->day = (int)dia;
+            }
         } else if (strncmp(line, "[NODE: ", 7) == 0) {
             if (tree->node_count >= MAX_DIALOG_NODES) {
                 TraceLog(LOG_WARNING, "Dialogo excedeu capacidade de %d nos: %s", MAX_DIALOG_NODES, filepath);

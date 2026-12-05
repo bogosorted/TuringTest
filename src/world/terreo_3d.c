@@ -133,8 +133,10 @@ static int CalcularCaminhoGrid(const TerreoSalaDef *def, const PlayerColliderBox
     const float cell = 0.35f;
     int gw = (int)ceilf(def->boundsXZ.width / cell);
     int gh = (int)ceilf(def->boundsXZ.height / cell);
-    if (gw < 2) gw = 2; if (gw > 48) gw = 48;
-    if (gh < 2) gh = 2; if (gh > 48) gh = 48;
+    if (gw < 2)  gw = 2;
+    if (gw > 48) gw = 48;
+    if (gh < 2)  gh = 2;
+    if (gh > 48) gh = 48;
 
     bool blocked[48 * 48];
     int parent[48 * 48];

@@ -35,9 +35,10 @@ static int ParseEvIndex(const char *ev_id) {
     if (!ev_id) return -1;
     // Aceita "EV-01" .. "EV-16"
     if (strncmp(ev_id, "EV-", 3) == 0) {
-        int num = atoi(ev_id + 3);
-        if (num >= 1 && num <= GAME_MAX_EVIDENCIAS) {
-            return num - 1;
+        char *fim = NULL;
+        long num = strtol(ev_id + 3, &fim, 10);
+        if (fim != ev_id + 3 && num >= 1 && num <= GAME_MAX_EVIDENCIAS) {
+            return (int)num - 1;
         }
     }
     return -1;

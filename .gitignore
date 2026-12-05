@@ -57,6 +57,7 @@ dkms.conf
 # CMake
 build/
 build-windows/
+build-linux-release/
 build-windows.sh
 .cache/
 
