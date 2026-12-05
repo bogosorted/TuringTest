@@ -27,6 +27,16 @@ Este projeto foi idealizado e desenvolvido no contexto acadêmico da CESAR Schoo
 * [Como Contribuir](#como-contribuir)
 * [Instituição](#instituição)
 * [Como Rodar o Jogo (Para Iniciantes)](#como-rodar-o-jogo-para-iniciantes)
+<<<<<<< Updated upstream
+=======
+* [Compilar e Executar no Terminal](#compilar-e-executar-no-terminal)
+* [Novidades da Unidade 2](#novidades-da-unidade-2)
+* [Missões e Dados do Jogo](#missões-e-dados-do-jogo)
+* [Organização do Código](#organização-do-código)
+* [Verificação de memória](#verificação-de-memória)
+* [Vídeo de Demonstração](#vídeo-de-demonstração)
+* [Documentação das Demais Disciplinas](#documentação-das-demais-disciplinas)
+>>>>>>> Stashed changes
 
 ## Produto em Produção (Download e Release)
 * **Página oficial (itch.io):** [https://vitorc-hub.itch.io/turingtest-demo](https://vitorc-hub.itch.io/turingtest-demo)
@@ -239,3 +249,106 @@ O projeto usa **CMake** para baixar a biblioteca gráfica (Raylib) e compilar o 
 3. Compile o código do jogo (repita sempre que alterar o código):
    `cmake --build build`
 4. Para jogar, abra a pasta `build` recém-criada e execute o arquivo `turing_test` (ou digite `./build/turing_test` no terminal).
+<<<<<<< Updated upstream
+=======
+
+## Compilar e Executar no Terminal
+
+Requisitos: compilador C (GCC, Clang ou MSVC) e **CMake 3.14+**. A Raylib é baixada automaticamente pelo CMake na primeira configuração (é preciso internet nessa etapa).
+
+```bash
+# 1) Configurar (apenas na primeira vez)
+cmake -B build
+
+# 2) Compilar (repita sempre que alterar o código)
+cmake --build build
+
+# 3) Executar a partir da raiz do projeto
+./build/turing_test          # Linux
+.\build\Debug\turing_test.exe   # Windows com Visual Studio (ou .\build\turing_test.exe, conforme o gerador)
+```
+
+No Linux também existe o atalho `./run_turing_test.sh`, que compila (se necessário) e abre o jogo. O executável procura a pasta `assets/` sozinho, então pode ser aberto de dentro de `build/`.
+
+Atalhos úteis durante o jogo: **F11** (tela cheia), **F10** ou **Ctrl+Q** (sair imediatamente) e **Esc** (pausa/voltar nos menus).
+
+> O jogo usa uma janela gráfica (Raylib), mas é compilado e iniciado pelo terminal. O terminal também mostra o log de execução (carregamento de arquivos e avisos).
+
+## Novidades da Unidade 2
+
+* **Menu principal com `switch-case`:** os botões (Jogar, Ranking, Opções, Sair) são tratados por um `enum AcaoMenu` e um `switch` (`src/scenes/menu_scene.c`).
+* **Fim de jogo com escolha:** depois da pontuação e do Mural, o jogo pergunta *"Deseja jogar novamente?"* com as opções **Jogar de novo** (volta ao menu) e **Sair do jogo** (`src/scenes/verdict_scene.c`).
+* **Dados em arquivos:** missões (tokens por dia e objetivos do painel), pontuação (pesos e limiares dos finais do veredito), proposições do minigame de lógica e evidências agora ficam em `assets/data/` e são carregados na inicialização, sem texto escrito direto no código (veja a seção abaixo).
+* **Tratamento de erros:** arquivos de configuração, ranking, missões, pontuação e evidências ausentes ou corrompidos não derrubam o jogo (as linhas inválidas são ignoradas e valem os valores padrão). Funções de texto sem limite (`strcpy`, `sprintf`) foram trocadas por versões com limite (`snprintf`).
+* **Conteúdo e interface:** cutscenes em 3D (modo Dev), pré-visualização dos modos de jogo antes de começar, modo difícil, ranking com foto no Mural da RASEC e melhorias de animação e áudio.
+
+## Missões e Dados do Jogo
+
+O jogo tem **3 missões**, uma por dia. Em cada uma o inspetor interroga os 3 suspeitos (Maria Bianca, Arthur Galdério e Ana Lúcia), coleta evidências, usa as ferramentas de investigação e gasta tokens. Após o 3º dia ocorre o **veredito**. A partida completa (Dia 1 ao veredito) é jogável do início ao fim.
+
+| Dado | Onde fica | Carregado por |
+|---|---|---|
+| Missões: tokens por dia e objetivos do painel (Dia 1, modo 2D) | `assets/data/missoes.txt` | `src/gameplay/missao.c` |
+| Pontuação: pesos e limiares dos finais do veredito | `assets/data/pontuacao_veredito.txt` | `src/scenes/verdict_scene.c` |
+| Proposições do minigame de lógica (botão de ajuda) | `assets/data/proposicoes_logicas.txt` | `src/gameplay/gameplay_logic_hint.c` |
+| Evidências: nome, descrição no veredito e texto de inspeção | `assets/data/evidencias.txt` | `src/systems/dialog_data.c` |
+| Fichas dos funcionários | `assets/data/fichas_funcionarios.txt` | `src/scenes/gameplay_scene.c` |
+| Configurações e ranking | `settings.cfg` e `ranking.cfg` (gerados pelo jogo) | `src/core/settings.c` e `src/core/ranking.c` |
+| Árvores de diálogo (falas e escolhas) | tabelas em `src/systems/dialog_data.c` (ainda no código) | — |
+
+Todos os arquivos usam linhas separadas por `|`, com `#` para comentários, e têm o formato explicado no cabeçalho de cada um. Exemplos:
+
+```
+# missoes.txt: dia | tokens liberados
+MISSAO|1|1
+# missoes.txt: dia | texto do painel de objetivos
+OBJETIVO|1|Ir a Lanchonete
+# pontuacao_veredito.txt: chave=valor
+PONTOS_EVIDENCIA=250
+# evidencias.txt: suspeito | id | nome | descricao no veredito | texto da inspecao
+EVIDENCIA|0|EV-01|Nome|Veredito|Texto
+```
+
+Comentários (`#`) só valem no início da linha.
+
+**Validação:** o carregamento de cada arquivo confere o formato e os limites (dia de 1 a 3, tokens de 0 a 9, pesos de 0 a 100000, tamanho dos textos). Linhas inválidas são ignoradas sem travar o jogo. Se o arquivo faltar, valem os valores padrão. A exceção são as evidências, que existem **somente** em `evidencias.txt`: sem esse arquivo (ou sem nenhuma linha válida) o jogo avisa no log e volta ao menu em vez de iniciar a partida.
+
+## Organização do Código
+
+| Responsabilidade | Onde |
+|---|---|
+| Menu principal | `src/scenes/menu_scene.c` (`enum AcaoMenu` + `switch`) |
+| Exibição das perguntas/diálogos e escolhas | `src/scenes/gameplay_scene.c`, `src/systems/dialog_system.c` |
+| Correção das respostas (veredito) | `src/scenes/verdict_scene.c` |
+| Cálculo da pontuação | `CalcularESalvarPontuacao()` em `src/scenes/verdict_scene.c` (pesos vêm de `assets/data/pontuacao_veredito.txt`) |
+| Estado da partida (dia, evidências, flags) | `src/core/game_state.c` |
+| Missões e objetivos | `src/gameplay/missao.c` |
+| Evidências | `src/systems/dialog_data.c` (`GetEvidencia*`) |
+| Loop principal e troca de cenas | `src/main.c` |
+
+Tipos principais: `struct Missao`, `DialogTree`, `DialogNode` e `DialogChoice` (todas com `typedef`) e os `enum` `EstadoMissao`, `AcaoMenu`, `Scene`, `LocalRasec`, `VisaoJogador`, `EstadoVeredito` e `EscolhaFimDeJogo`.
+
+## Verificação de memória
+
+A alocação dinâmica das árvores de diálogo foi testada com AddressSanitizer e LeakSanitizer (`-fsanitize=address,undefined`):
+
+* Todas as árvores (3 suspeitos, 3 dias, ferramentas de Enviesamento e Injeção de Prompt, em vários estados de jogo) foram montadas e liberadas com `FreeDialogTree`: **0 vazamentos e 0 erros de memória**.
+* O jogo completo foi executado com entradas aleatórias de mouse e teclado (cliques em rajada, ESC, redimensionamento da janela) e encerrado normalmente: **0 erros de memória e 0 vazamentos** no relatório final.
+
+Para repetir o teste, compile com `-DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"` e `-DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"`.
+
+## Vídeo de Demonstração
+
+Vídeo curto gravado pela equipe, mostrando o jogo rodando no terminal, o tratamento de erros em ação e as missões sendo jogadas:
+
+* [Assistir no YouTube](https://youtu.be/haUE6GteLDo)
+
+## Documentação das Demais Disciplinas
+
+* Storyboards e prototipação: [docs/prototipacao](./docs/prototipacao/README.md)
+* Diagramas das User Stories: [docs/diagramas](./docs/diagramas/README.md)
+* Relatórios de Extreme Programming: seção [Relatórios de Extreme Programming (XP)](#relatórios-de-extreme-programming-xp)
+* Quadro de planejamento (Trello): [User Stories e Backlog](https://trello.com/b/EtfyBVoR/p5-turing-test)
+* Vídeo dos storyboards: [YouTube](https://youtu.be/1qpIs8MWkEc)
+* Backlog do projeto (Jira): [Quadro PI2E5](https://csprj-adsed-2p-e5.atlassian.net/jira/software/c/projects/PI2E5/boards/2/backlog)
+>>>>>>> Stashed changes

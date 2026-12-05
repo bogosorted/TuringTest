@@ -94,6 +94,7 @@ static int   g_hoverCtrlAnt      = -1;
 static bool  g_nomeAberto        = false;
 static float g_nomeAnim          = 0.0f;
 static char  g_nomeInput[9]      = "";
+static float g_nomeAvisoTempo    = 0.0f;   // segundos restantes do aviso "maximo de caracteres"
 static int   g_playerAvatarSel   = 0;
 static TomVozJogador g_playerVozSel = VOZ_SUAVE;
 static bool  g_vozManual         = false;
@@ -164,6 +165,7 @@ static void AbrirTelaNome(void) {
     g_ctrlAberto = false;
     g_nomeAberto = true;
     g_nomeInput[0] = '\0';
+    g_nomeAvisoTempo = 0.0f;
     g_playerAvatarSel = GetRandomValue(0, GAME_NUM_PLAYERS - 1);
     GameStateSetPlayerAvatar(g_playerAvatarSel);
     g_playerVozSel = VOZ_SUG[g_playerAvatarSel];
@@ -1179,9 +1181,13 @@ static void UpdateDrawNome(void) {
         int ch = GetCharPressed();
         while (ch > 0) {
             int len = (int)strlen(g_nomeInput);
-            if (len < 8 && ch >= 32 && ch < 128 && isalnum((unsigned char)ch)) {
-                g_nomeInput[len] = (char)toupper((unsigned char)ch);
-                g_nomeInput[len + 1] = '\0';
+            if (ch >= 32 && ch < 128 && isalnum((unsigned char)ch)) {
+                if (len < 8) {
+                    g_nomeInput[len] = (char)toupper((unsigned char)ch);
+                    g_nomeInput[len + 1] = '\0';
+                } else {
+                    g_nomeAvisoTempo = 2.0f;   // tentou digitar alem do limite: mostra o aviso
+                }
             }
             ch = GetCharPressed();
         }
@@ -1204,13 +1210,17 @@ static void UpdateDrawNome(void) {
     Color escuro = Fade((Color){ 18, 16, 18, 255 }, a);
 
     TextoOpcoes("IDENTIFICAÇÃO", OPC_LABEL_X, 120.0f, 26.0f, bege);
-    TextoOpcoes("Nome (até 8 letras):", OPC_LABEL_X, 144.0f, 16.0f, bege);
+    if (g_nomeAvisoTempo > 0.0f) g_nomeAvisoTempo -= dt;
+    bool avisoNome = g_nomeAvisoTempo > 0.0f;
+    Color ambar = Fade((Color){ 240, 180, 70, 255 }, alfa);
+    if (avisoNome) TextoOpcoes("Máximo de 8 caracteres atingido!", OPC_LABEL_X, 144.0f, 14.0f, ambar);
+    else           TextoOpcoes("Nome (até 8 letras):", OPC_LABEL_X, 144.0f, 16.0f, bege);
 
     Rectangle caixa = { OPC_LABEL_X, 155.0f, 200.0f, 30.0f };
     Rectangle rCaixa = ParaTela(caixa);
     float esc = rCaixa.height / caixa.height;
     DrawRectangleRec(rCaixa, escuro);
-    DrawRectangleLinesEx(rCaixa, 2.0f * esc, medio);
+    DrawRectangleLinesEx(rCaixa, 2.0f * esc, avisoNome ? ambar : medio);
 
     bool cursorVis = ((int)(GetTime() * 2.2) % 2) == 0;
     char exib[16];
