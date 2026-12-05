@@ -1212,7 +1212,7 @@ static void UpdateDrawNome(void) {
     TextoOpcoes("IDENTIFICAÇÃO", OPC_LABEL_X, 120.0f, 26.0f, bege);
     if (g_nomeAvisoTempo > 0.0f) g_nomeAvisoTempo -= dt;
     bool avisoNome = g_nomeAvisoTempo > 0.0f;
-    Color ambar = Fade((Color){ 240, 180, 70, 255 }, alfa);
+    Color ambar = Fade((Color){ 240, 180, 70, 255 }, a);
     if (avisoNome) TextoOpcoes("Máximo de 8 caracteres atingido!", OPC_LABEL_X, 144.0f, 14.0f, ambar);
     else           TextoOpcoes("Nome (até 8 letras):", OPC_LABEL_X, 144.0f, 16.0f, bege);
 
