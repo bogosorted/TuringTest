@@ -151,10 +151,10 @@ static int CalcularCaminhoGrid(const TerreoSalaDef *def, const PlayerColliderBox
         }
     }
 
-    int sx = (int)Clamp((start.x - def->boundsXZ.x) / cell, 0, gw - 1);
-    int sz = (int)Clamp((start.z - def->boundsXZ.y) / cell, 0, gh - 1);
-    int gx = (int)Clamp((goal.x - def->boundsXZ.x) / cell, 0, gw - 1);
-    int gz = (int)Clamp((goal.z - def->boundsXZ.y) / cell, 0, gh - 1);
+    int sx = (int)Clamp((start.x - def->boundsXZ.x) / cell, 0.0f, (float)(gw - 1));
+    int sz = (int)Clamp((start.z - def->boundsXZ.y) / cell, 0.0f, (float)(gh - 1));
+    int gx = (int)Clamp((goal.x - def->boundsXZ.x) / cell, 0.0f, (float)(gw - 1));
+    int gz = (int)Clamp((goal.z - def->boundsXZ.y) / cell, 0.0f, (float)(gh - 1));
 
     // Se a celula inicial estiver na margem de um colider, pega a vizinha livre mais proxima
     if (blocked[sz * gw + sx]) {
