@@ -525,8 +525,8 @@ static void DesenharArma(Matrix rot) {
     Caixa((Vector3){ 0.0f, 0.18f, -0.42f }, (Vector3){ 0.26f, 0.36f, 0.75f }, 0.55f, rot);  // armacao
     Prisma((Vector3){ 0.0f, 0.17f, -0.45f }, 0.21f, 0.52f, 6, 0.75f, rot);               // tambor (6 tiros)
     for (int k = 0; k < 6; k++) {                                                               // canaletas do tambor
-        float a = k * PI / 3.0f;
-        Caixa((Vector3){ cosf(a) * 0.215f, 0.17f + sinf(a) * 0.215f, -0.45f }, (Vector3){ 0.03f, 0.03f, 0.36f }, 0.25f, rot);
+        float angulo = k * PI / 3.0f;
+        Caixa((Vector3){ cosf(angulo) * 0.215f, 0.17f + sinf(angulo) * 0.215f, -0.45f }, (Vector3){ 0.03f, 0.03f, 0.36f }, 0.25f, rot);
     }
     Caixa((Vector3){ 0.0f, 0.38f, -0.25f }, (Vector3){ 0.14f, 0.06f, 0.55f }, 0.85f, rot);  // topo da armacao
     Caixa((Vector3){ 0.0f, 0.42f, -0.03f }, (Vector3){ 0.10f, 0.05f, 0.06f }, 0.95f, rot);  // alca de mira
@@ -1615,9 +1615,9 @@ void UpdateDrawVerdictScene(void) {
             Rectangle pb = ParaTela((Rectangle){ g_bocaTela.x, g_bocaTela.y, 0, 0 });
             DrawRectangleRec(tela, Fade(COR_CLARA, 0.35f * k));
             for (int raio = 0; raio < 8; raio++) {   // estrela do disparo
-                float a = raio * PI / 4.0f + 0.3f;
+                float angulo = raio * PI / 4.0f + 0.3f;
                 float comp = (raio % 2 ? 22.0f : 40.0f) * escala * (0.6f + 0.4f * k);
-                DrawLineEx((Vector2){ pb.x, pb.y }, (Vector2){ pb.x + cosf(a) * comp, pb.y + sinf(a) * comp }, 4.0f * escala, Fade(COR_CLARA, k));
+                DrawLineEx((Vector2){ pb.x, pb.y }, (Vector2){ pb.x + cosf(angulo) * comp, pb.y + sinf(angulo) * comp }, 4.0f * escala, Fade(COR_CLARA, k));
             }
             DrawCircleV((Vector2){ pb.x, pb.y }, 16.0f * escala * (0.7f + 0.3f * k), Fade(COR_CLARA, k));
             DrawCircleV((Vector2){ pb.x, pb.y }, 8.0f * escala, Fade(WHITE, k));

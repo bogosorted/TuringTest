@@ -877,8 +877,8 @@ static void UpdateDrawModo(void) {
     g_modoAnim += (alvo - g_modoAnim) * fminf(dt * 9.0f, 1.0f);
     if (!g_modoAberto && g_modoAnim < 0.01f) { g_modoAnim = 0.0f; return; }
 
-    float a = g_modoAnim;
-    bool interativo = g_modoAberto && a > 0.5f && !RayCanvasInputBlocked();
+    float alfa = g_modoAnim;
+    bool interativo = g_modoAberto && alfa > 0.5f && !RayCanvasInputBlocked();
     Vector2 mv = MouseVirtual();
 
     if (g_modoPreviewDisponivel) {
@@ -891,11 +891,11 @@ static void UpdateDrawModo(void) {
         return;
     }
 
-    Color bege   = Fade((Color){ 189, 181, 168, 255 }, a);
-    Color claro  = Fade((Color){ 255, 242, 230, 255 }, a);
-    Color medio  = Fade((Color){ 125, 112, 113, 255 }, a);
-    Color fundo  = Fade((Color){ 24, 21, 23, 255 }, a);
-    Color fundoH = Fade((Color){ 58, 52, 54, 255 }, a);
+    Color bege   = Fade((Color){ 189, 181, 168, 255 }, alfa);
+    Color claro  = Fade((Color){ 255, 242, 230, 255 }, alfa);
+    Color medio  = Fade((Color){ 125, 112, 113, 255 }, alfa);
+    Color fundo  = Fade((Color){ 24, 21, 23, 255 }, alfa);
+    Color fundoH = Fade((Color){ 58, 52, 54, 255 }, alfa);
 
     TextoOpcoes("ESCOLHA O MODO", OPC_LABEL_X, 122.0f, 26.0f, bege);
     TextoOpcoes("Como deseja explorar a RASEC?", OPC_LABEL_X, 146.0f, 16.0f, medio);
@@ -918,14 +918,14 @@ static void UpdateDrawModo(void) {
 
         Rectangle rTela = ParaTela(rCard);
         float esc = rTela.height / cardH;
-        DrawRectangleRec(ParaTela((Rectangle){ rCard.x + 2.5f, rCard.y + 3.0f, cardW, cardH }), Fade(BLACK, 0.5f * a));
+        DrawRectangleRec(ParaTela((Rectangle){ rCard.x + 2.5f, rCard.y + 3.0f, cardW, cardH }), Fade(BLACK, 0.5f * alfa));
 
         if (g_modoPreviewDisponivel) {
             Texture2D tex = g_modoPreview[m].textura;
             Rectangle src = { 0.0f, 0.0f, (float)tex.width, (float)tex.height };
             Color tint = devBloq
-                ? Fade((Color){ 100, 100, 100, 255 }, 0.45f * a)
-                : Fade(hov ? WHITE : (Color){ 215, 208, 200, 255 }, a);
+                ? Fade((Color){ 100, 100, 100, 255 }, 0.45f * alfa)
+                : Fade(hov ? WHITE : (Color){ 215, 208, 200, 255 }, alfa);
             DrawRectangleRec(rTela, fundo);
             DrawTexturePro(tex, src, rTela, (Vector2){ 0.0f, 0.0f }, 0.0f, tint);
             DrawRectangleLinesEx(rTela, (hov ? 2.2f : 1.4f) * esc, devBloq ? medio : (hov ? claro : medio));
@@ -935,7 +935,7 @@ static void UpdateDrawModo(void) {
                 const char *l2 = "nas opções Dev";
                 Vector2 tamL1 = MeasureTextEx(g_fonte, l1, 15.0f, 0.5f);
                 Vector2 tamL2 = MeasureTextEx(g_fonte, l2, 15.0f, 0.5f);
-                TextoOpcoes(l1, rCard.x + (cardW - tamL1.x) * 0.5f, rCard.y + 38.0f, 15.0f, Fade((Color){ 210, 76, 76, 255 }, a));
+                TextoOpcoes(l1, rCard.x + (cardW - tamL1.x) * 0.5f, rCard.y + 38.0f, 15.0f, Fade((Color){ 210, 76, 76, 255 }, alfa));
                 TextoOpcoes(l2, rCard.x + (cardW - tamL2.x) * 0.5f, rCard.y + 56.0f, 15.0f, medio);
             }
         } else {
@@ -972,7 +972,7 @@ static void UpdateDrawModo(void) {
     if (hoverVoltar && !g_voltarHoverAnt) TocarSomHover();
     g_voltarHoverAnt = hoverVoltar;
 
-    DesenharBotaoPainel("Voltar", BOTAO_X, yVoltar, a, hoverVoltar);
+    DesenharBotaoPainel("Voltar", BOTAO_X, yVoltar, alfa, hoverVoltar);
     if (hoverVoltar && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         FecharModo();
     }
@@ -990,8 +990,8 @@ static void UpdateDrawDificuldade(void) {
     g_dificuldadeAnim += (alvo - g_dificuldadeAnim) * fminf(dt * 9.0f, 1.0f);
     if (!g_dificuldadeAberto && g_dificuldadeAnim < 0.01f) { g_dificuldadeAnim = 0.0f; return; }
 
-    float a = g_dificuldadeAnim;
-    bool interativo = g_dificuldadeAberto && a > 0.5f && !RayCanvasInputBlocked();
+    float alfa = g_dificuldadeAnim;
+    bool interativo = g_dificuldadeAberto && alfa > 0.5f && !RayCanvasInputBlocked();
     Vector2 mv = MouseVirtual();
 
     if (g_dificuldadeAberto && IsKeyPressed(KEY_ESCAPE)) {
@@ -999,12 +999,12 @@ static void UpdateDrawDificuldade(void) {
         return;
     }
 
-    Color bege   = Fade((Color){ 189, 181, 168, 255 }, a);
-    Color claro  = Fade((Color){ 255, 242, 230, 255 }, a);
-    Color medio  = Fade((Color){ 125, 112, 113, 255 }, a);
-    Color fundo  = Fade((Color){ 24, 21, 23, 255 }, a);
-    Color fundoH = Fade((Color){ 58, 52, 54, 255 }, a);
-    Color alerta = Fade((Color){ 210, 76, 76, 255 }, a);
+    Color bege   = Fade((Color){ 189, 181, 168, 255 }, alfa);
+    Color claro  = Fade((Color){ 255, 242, 230, 255 }, alfa);
+    Color medio  = Fade((Color){ 125, 112, 113, 255 }, alfa);
+    Color fundo  = Fade((Color){ 24, 21, 23, 255 }, alfa);
+    Color fundoH = Fade((Color){ 58, 52, 54, 255 }, alfa);
+    Color alerta = Fade((Color){ 210, 76, 76, 255 }, alfa);
 
     TextoOpcoes("DIFICULDADE", OPC_LABEL_X, 122.0f, 26.0f, bege);
     TextoOpcoes("Escolha o ritmo da investigação:", OPC_LABEL_X, 146.0f, 16.0f, medio);
@@ -1026,7 +1026,7 @@ static void UpdateDrawDificuldade(void) {
 
         Rectangle rTela = ParaTela(rCard);
         float esc = rTela.height / cardH;
-        DrawRectangleRec(ParaTela((Rectangle){ rCard.x + 2.5f, rCard.y + 3.0f, cardW, cardH }), Fade(BLACK, 0.5f * a));
+        DrawRectangleRec(ParaTela((Rectangle){ rCard.x + 2.5f, rCard.y + 3.0f, cardW, cardH }), Fade(BLACK, 0.5f * alfa));
         DrawRectangleRec(rTela, hov ? fundoH : fundo);
         DrawRectangleLinesEx(rTela, (hov ? 2.2f : 1.4f) * esc, (d == 1 && hov) ? alerta : (hov ? claro : medio));
 
@@ -1058,7 +1058,7 @@ static void UpdateDrawDificuldade(void) {
     if (hoverVoltar && !g_voltarHoverAnt) TocarSomHover();
     g_voltarHoverAnt = hoverVoltar;
 
-    DesenharBotaoPainel("Voltar", BOTAO_X, yVoltar, a, hoverVoltar);
+    DesenharBotaoPainel("Voltar", BOTAO_X, yVoltar, alfa, hoverVoltar);
     if (hoverVoltar && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         FecharDificuldade();
     }
@@ -1076,8 +1076,8 @@ static void UpdateDrawControle(void) {
     g_ctrlAnim += (alvo - g_ctrlAnim) * fminf(dt * 9.0f, 1.0f);
     if (!g_ctrlAberto && g_ctrlAnim < 0.01f) { g_ctrlAnim = 0.0f; return; }
 
-    float a = g_ctrlAnim;
-    bool interativo = g_ctrlAberto && a > 0.5f && !RayCanvasInputBlocked();
+    float alfa = g_ctrlAnim;
+    bool interativo = g_ctrlAberto && alfa > 0.5f && !RayCanvasInputBlocked();
     Vector2 mv = MouseVirtual();
 
     if (g_ctrlAberto && IsKeyPressed(KEY_ESCAPE)) {
@@ -1085,11 +1085,11 @@ static void UpdateDrawControle(void) {
         return;
     }
 
-    Color bege   = Fade((Color){ 189, 181, 168, 255 }, a);
-    Color claro  = Fade((Color){ 255, 242, 230, 255 }, a);
-    Color medio  = Fade((Color){ 125, 112, 113, 255 }, a);
-    Color fundo  = Fade((Color){ 24, 21, 23, 255 }, a);
-    Color fundoH = Fade((Color){ 58, 52, 54, 255 }, a);
+    Color bege   = Fade((Color){ 189, 181, 168, 255 }, alfa);
+    Color claro  = Fade((Color){ 255, 242, 230, 255 }, alfa);
+    Color medio  = Fade((Color){ 125, 112, 113, 255 }, alfa);
+    Color fundo  = Fade((Color){ 24, 21, 23, 255 }, alfa);
+    Color fundoH = Fade((Color){ 58, 52, 54, 255 }, alfa);
 
     TextoOpcoes("CONTROLE NO MODO 3D", OPC_LABEL_X, 122.0f, 24.0f, bege);
     TextoOpcoes("Selecione como deseja se movimentar e interagir:", OPC_LABEL_X, 146.0f, 15.0f, medio);
@@ -1111,7 +1111,7 @@ static void UpdateDrawControle(void) {
 
         Rectangle rTela = ParaTela(rCard);
         float esc = rTela.height / cardH;
-        DrawRectangleRec(ParaTela((Rectangle){ rCard.x + 2.5f, rCard.y + 3.0f, cardW, cardH }), Fade(BLACK, 0.5f * a));
+        DrawRectangleRec(ParaTela((Rectangle){ rCard.x + 2.5f, rCard.y + 3.0f, cardW, cardH }), Fade(BLACK, 0.5f * alfa));
         DrawRectangleRec(rTela, hov ? fundoH : fundo);
         DrawRectangleLinesEx(rTela, (hov ? 2.2f : 1.4f) * esc, hov ? claro : medio);
 
@@ -1149,7 +1149,7 @@ static void UpdateDrawControle(void) {
     if (hoverVoltar && !g_voltarHoverAnt) TocarSomHover();
     g_voltarHoverAnt = hoverVoltar;
 
-    DesenharBotaoPainel("Voltar", BOTAO_X, yVoltar, a, hoverVoltar);
+    DesenharBotaoPainel("Voltar", BOTAO_X, yVoltar, alfa, hoverVoltar);
     if (hoverVoltar && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         FecharControle();
     }
@@ -1167,9 +1167,9 @@ static void UpdateDrawNome(void) {
     g_nomeAnim += (alvo - g_nomeAnim) * fminf(dt * 9.0f, 1.0f);
     if (!g_nomeAberto && g_nomeAnim < 0.01f) { g_nomeAnim = 0.0f; return; }
 
-    float a = g_nomeAnim;
+    float alfa = g_nomeAnim;
     bool devMode = SettingsGetDevMode();
-    bool interativo = g_nomeAberto && a > 0.5f && !RayCanvasInputBlocked();
+    bool interativo = g_nomeAberto && alfa > 0.5f && !RayCanvasInputBlocked();
     Vector2 mv = MouseVirtual();
 
     if (g_nomeAberto && IsKeyPressed(KEY_ESCAPE)) {
@@ -1204,15 +1204,15 @@ static void UpdateDrawNome(void) {
         }
     }
 
-    Color bege  = Fade((Color){ 189, 181, 168, 255 }, a);
-    Color claro = Fade((Color){ 255, 242, 230, 255 }, a);
-    Color medio = Fade((Color){ 125, 112, 113, 255 }, a);
-    Color escuro = Fade((Color){ 18, 16, 18, 255 }, a);
+    Color bege  = Fade((Color){ 189, 181, 168, 255 }, alfa);
+    Color claro = Fade((Color){ 255, 242, 230, 255 }, alfa);
+    Color medio = Fade((Color){ 125, 112, 113, 255 }, alfa);
+    Color escuro = Fade((Color){ 18, 16, 18, 255 }, alfa);
 
     TextoOpcoes("IDENTIFICAÇÃO", OPC_LABEL_X, 120.0f, 26.0f, bege);
     if (g_nomeAvisoTempo > 0.0f) g_nomeAvisoTempo -= dt;
     bool avisoNome = g_nomeAvisoTempo > 0.0f;
-    Color ambar = Fade((Color){ 240, 180, 70, 255 }, a);
+    Color ambar = Fade((Color){ 240, 180, 70, 255 }, alfa);
     if (avisoNome) TextoOpcoes("Máximo de 8 caracteres atingido!", OPC_LABEL_X, 144.0f, 14.0f, ambar);
     else           TextoOpcoes("Nome (até 8 letras):", OPC_LABEL_X, 144.0f, 16.0f, bege);
 
@@ -1244,11 +1244,11 @@ static void UpdateDrawNome(void) {
         bool hovVz = interativo && !g_esperarSoltarMouse && CheckCollisionPointRec(mv, rVz);
         if (hovVz) hovVozAtual = v;
         Rectangle rVzTela = ParaTela(rVz);
-        Color fundoVz = selVz ? Fade((Color){ 189, 181, 168, 255 }, a)
-                      : hovVz ? Fade((Color){ 90, 83, 83, 255 }, a)
-                              : Fade((Color){ 28, 25, 27, 255 }, a);
+        Color fundoVz = selVz ? Fade((Color){ 189, 181, 168, 255 }, alfa)
+                      : hovVz ? Fade((Color){ 90, 83, 83, 255 }, alfa)
+                              : Fade((Color){ 28, 25, 27, 255 }, alfa);
         Color bordaVz = (selVz || hovVz) ? claro : medio;
-        Color txtVz   = selVz ? Fade((Color){ 24, 21, 23, 255 }, a) : claro;
+        Color txtVz   = selVz ? Fade((Color){ 24, 21, 23, 255 }, alfa) : claro;
         DrawRectangleRec(rVzTela, fundoVz);
         DrawRectangleLinesEx(rVzTela, (selVz ? 2.0f : 1.4f) * esc, bordaVz);
         Vector2 tamTxtVz = MeasureTextEx(g_fonte, lblVoz[v], 15.0f, 0.5f);
@@ -1298,12 +1298,12 @@ static void UpdateDrawNome(void) {
         if (hovAv) hovAvatarAtual = k;
 
         Rectangle rAvTela = ParaTela(rAv);
-        DrawRectangleRec(ParaTela((Rectangle){ rAv.x + 2.0f, rAv.y + 2.0f, rAv.width, rAv.height }), Fade(BLACK, 0.5f * a));
-        DrawRectangleRec(rAvTela, selAv ? Fade((Color){ 64, 58, 60, 255 }, a) : Fade((Color){ 24, 21, 23, 255 }, a));
+        DrawRectangleRec(ParaTela((Rectangle){ rAv.x + 2.0f, rAv.y + 2.0f, rAv.width, rAv.height }), Fade(BLACK, 0.5f * alfa));
+        DrawRectangleRec(rAvTela, selAv ? Fade((Color){ 64, 58, 60, 255 }, alfa) : Fade((Color){ 24, 21, 23, 255 }, alfa));
         if (g_playerMiniTex[k].id > 0) {
             Rectangle srcP = { 0, 0, (float)g_playerMiniTex[k].width, (float)g_playerMiniTex[k].height };
             Rectangle dstP = ParaTela((Rectangle){ rAv.x + 2.0f, rAv.y + 2.0f, rAv.width - 4.0f, rAv.height - 4.0f });
-            DrawTexturePro(g_playerMiniTex[k], srcP, dstP, (Vector2){ 0, 0 }, 0.0f, Fade(WHITE, selAv ? a : a * 0.78f));
+            DrawTexturePro(g_playerMiniTex[k], srcP, dstP, (Vector2){ 0, 0 }, 0.0f, Fade(WHITE, selAv ? alfa : alfa * 0.78f));
         }
         DrawRectangleLinesEx(rAvTela, (selAv ? 2.4f : (hovAv ? 1.8f : 1.2f)) * esc,
                              selAv ? claro : (hovAv ? bege : medio));
@@ -1339,8 +1339,8 @@ static void UpdateDrawNome(void) {
     g_iniciarHoverAnt = hoverIniciar;
     g_voltarHoverAnt  = hoverVoltar;
 
-    DesenharBotaoPainel("Iniciar", BOTAO_X, yIniciar, podeIniciar ? a : a * 0.45f, hoverIniciar);
-    DesenharBotaoPainel("Voltar", BOTAO_X, yVoltar, a, hoverVoltar);
+    DesenharBotaoPainel("Iniciar", BOTAO_X, yIniciar, podeIniciar ? alfa : alfa * 0.45f, hoverIniciar);
+    DesenharBotaoPainel("Voltar", BOTAO_X, yVoltar, alfa, hoverVoltar);
 
     if (hoverIniciar && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         GameStateSetPlayerName(g_nomeInput);
