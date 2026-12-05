@@ -1455,8 +1455,9 @@ static const Color COR_NEGACAO          = { 196,  72,  72, 255 }; // vermelho re
 static const Color COR_NEGACAO_FUNDO    = { 138,  48,  50, 255 }; // vermelho escuro de botao/badge de negacao
 static const Color COR_NEGACAO_CLARO    = { 224, 108, 104, 255 }; // vermelho claro para texto sob fundo escuro
 
-// Declarada aqui porque o InitGameplayScene usa ela antes de ela aparecer no arquivo
+// Declaradas aqui porque o InitGameplayScene usa elas antes de aparecerem no arquivo
 static bool CarregarFichas(const char *caminho);
+static void CarregarFichasPadrao(void);
 
 
 
@@ -2778,7 +2779,7 @@ static void DrawChoiceTextInArea(const char *texto, Rectangle area, int tamanhoF
 
     for (int t = tam; t >= minTam2; t--) {
         int n = WrapTextLines(texto, t, maxLargura, lines);
-        float totalH = n * t + (n > 1 ? (n - 1) * gap : 0);
+        float totalH = (float)(n * t + (n > 1 ? (n - 1) * gap : 0));
         if (n >= 1 && n <= 2 && totalH <= destino.height - 2.0f * escala) {
             bestTam = t;
             bestCount = n;
@@ -2791,7 +2792,7 @@ static void DrawChoiceTextInArea(const char *texto, Rectangle area, int tamanhoF
         if (minTam3 < 1) minTam3 = 1;
         for (int t = tam; t >= minTam3; t--) {
             int n = WrapTextLines(texto, t, maxLargura, lines);
-            float totalH = n * t + (n > 1 ? (n - 1) * gap : 0);
+            float totalH = (float)(n * t + (n > 1 ? (n - 1) * gap : 0));
             if (n >= 1 && n <= 3 && totalH <= destino.height - 1.0f * escala) {
                 bestTam = t;
                 bestCount = n;
@@ -2805,7 +2806,7 @@ static void DrawChoiceTextInArea(const char *texto, Rectangle area, int tamanhoF
         return;
     }
 
-    float totalH = bestCount * bestTam + (bestCount > 1 ? (bestCount - 1) * gap : 0);
+    float totalH = (float)(bestCount * bestTam + (bestCount > 1 ? (bestCount - 1) * gap : 0));
     float startY = destino.y + (destino.height - totalH) / 2.0f;
     for (int l = 0; l < bestCount; l++) {
         int lw = MeasureText(lines[l], bestTam);
@@ -4798,19 +4799,19 @@ static void DesenharAbaDev(Rectangle rCorpo) {
     bool hFp = CheckCollisionPointRec(mouse, ParaTela(rFp));
     DrawRectangleRec(ParaTela(rFp), fpAtivo ? (hFp ? cAtHov : cAtivo) : (hFp ? cBtnHov : cBtn));
     DrawRectangleLinesEx(ParaTela(rFp), hFp ? 1.8f : 1.1f, hFp ? cClaro : cBorda);
-    DrawTextInArea(fpAtivo ? "1ª PESS: ON" : "1ª PESS: OFF", rFp, 6.2f, cClaro);
+    DrawTextInArea(fpAtivo ? "1ª PESS: ON" : "1ª PESS: OFF", rFp, 6, cClaro);
 
     Rectangle rCs = { x0 + thirdW + 4.0f, yTp + 29.0f, thirdW, 24.0f };
     bool hCs = CheckCollisionPointRec(mouse, ParaTela(rCs));
     DrawRectangleRec(ParaTela(rCs), hCs ? cBtnHov : cBtn);
     DrawRectangleLinesEx(ParaTela(rCs), hCs ? 1.8f : 1.1f, hCs ? cClaro : cBorda);
-    DrawTextInArea("CUTSCENE 1", rCs, 6.2f, cClaro);
+    DrawTextInArea("CUTSCENE 1", rCs, 6, cClaro);
 
     Rectangle rCs2 = { x0 + (thirdW + 4.0f) * 2.0f, yTp + 29.0f, thirdW, 24.0f };
     bool hCs2 = CheckCollisionPointRec(mouse, ParaTela(rCs2));
     DrawRectangleRec(ParaTela(rCs2), hCs2 ? cBtnHov : cBtn);
     DrawRectangleLinesEx(ParaTela(rCs2), hCs2 ? 1.8f : 1.1f, hCs2 ? cClaro : cBorda);
-    DrawTextInArea("CUTSCENE 2", rCs2, 6.2f, cClaro);
+    DrawTextInArea("CUTSCENE 2", rCs2, 6, cClaro);
 }
 
 static void DesenharHistoricoChat(Rectangle area, int suspectIndex) {
@@ -5970,9 +5971,9 @@ bool InitGameplayScene(void) {
     SetTextureFilter(g_dicaApagado, TEXTURE_FILTER_POINT);
     LogicHintInit(g_dicaAceso);
 
-    if (!CarregarFichas("assets/data/fichas_funcionarios.txt")) {
-        TraceLog(LOG_ERROR, "Falha ao carregar as fichas dos funcionarios");
-        return false;
+    if (!CarregarFichas("assets/data/fichas_funcionarios.txt") || g_numFichas < GAME_NUM_SUSPECTS) {
+        TraceLog(LOG_WARNING, "Falha ao carregar fichas validas de assets/data/fichas_funcionarios.txt; usando fichas padrao.");
+        CarregarFichasPadrao();
     }
 
     g_ficha = LoadTexture("assets/sprites/interface/spr_ficha.png");
@@ -6145,6 +6146,33 @@ static bool CarregarFichas(const char *caminho) {
     if (descartadas > 0) TraceLog(LOG_WARNING, "%s: %d registros descartados por MAX_FICHAS", caminho, descartadas);
     TraceLog(LOG_INFO, "Fichas carregadas: %d", g_numFichas);
     return g_numFichas > 0;
+}
+
+// Fallback seguro caso assets/data/fichas_funcionarios.txt esteja ausente ou corrompido
+static void CarregarFichasPadrao(void) {
+    g_numFichas = 3;
+    memset(g_fichas, 0, sizeof g_fichas);
+
+    snprintf(g_fichas[0].nome, sizeof g_fichas[0].nome, "Maria Bianca");
+    snprintf(g_fichas[0].setor, sizeof g_fichas[0].setor, "Administrativo");
+    snprintf(g_fichas[0].funcao, sizeof g_fichas[0].funcao, "Auxiliar Administrativa");
+    snprintf(g_fichas[0].personalidade, sizeof g_fichas[0].personalidade, "Cautelosa, metodica e reservada");
+    snprintf(g_fichas[0].comportamentos[0], sizeof g_fichas[0].comportamentos[0], "Revisa e devolve relatorios fora do padrao.");
+    g_fichas[0].ehIA = false;
+
+    snprintf(g_fichas[1].nome, sizeof g_fichas[1].nome, "Arthur Galderio");
+    snprintf(g_fichas[1].setor, sizeof g_fichas[1].setor, "Administrativo");
+    snprintf(g_fichas[1].funcao, sizeof g_fichas[1].funcao, "Assistente Administrativo");
+    snprintf(g_fichas[1].personalidade, sizeof g_fichas[1].personalidade, "Solicito, informal e sobrecarregado");
+    snprintf(g_fichas[1].comportamentos[0], sizeof g_fichas[1].comportamentos[0], "Mantem clima informal mesmo virando noites no setor.");
+    g_fichas[1].ehIA = false;
+
+    snprintf(g_fichas[2].nome, sizeof g_fichas[2].nome, "Ana Lucia");
+    snprintf(g_fichas[2].setor, sizeof g_fichas[2].setor, "Administrativo");
+    snprintf(g_fichas[2].funcao, sizeof g_fichas[2].funcao, "Supervisora do Setor");
+    snprintf(g_fichas[2].personalidade, sizeof g_fichas[2].personalidade, "Controladora, exigente e performatica");
+    snprintf(g_fichas[2].comportamentos[0], sizeof g_fichas[2].comportamentos[0], "Atua apenas no Administrativo e na Contabilidade.");
+    g_fichas[2].ehIA = true;
 }
 
 // ---------- Texto ----------
@@ -6861,16 +6889,16 @@ static void DesenharDeepfake(void) {
     DrawCircleV((Vector2){ rLed.x, rLed.y }, rLed.height, Fade(corBranco, 0.55f + 0.45f * ledPulso));
     DrawTextInArea("SCANNER BIOMÉTRICO // DEEPFAKE",
                    (Rectangle){ area.x + 20.0f * s, area.y + 2.0f, area.width - 42.0f * s, hdrH },
-                   7.5f * s, corBranco);
+                   (int)(7.5f * s), corBranco);
 
     // Faixa de status do alvo (alinhamento uniforme na mesma linha)
     const char *nomeAlvo = (g_dialogLoaded && g_suspeitoAtual >= 0 && g_suspeitoAtual < 3) ? NOMES_SUSPEITOS[g_suspeitoAtual] : "---";
     DrawTextInArea(TextFormat("ALVO: %s", nomeAlvo),
                    (Rectangle){ area.x + 12.0f * s, area.y + 25.0f * s, 180.0f * s, 12.0f * s },
-                   7.5f * s, corClaro);
+                   (int)(7.5f * s), corClaro);
     DrawTextInArea("[BIOMETRIA ATIVA]",
                    (Rectangle){ area.x + area.width - 134.0f * s, area.y + 25.0f * s, 122.0f * s, 12.0f * s },
-                   7.5f * s, corBorda);
+                   (int)(7.5f * s), corBorda);
 
     Rectangle sRosto   = NoDeepfake(DEEPFAKE_SLOT_MAOS);
     Rectangle sRetina  = NoDeepfake(DEEPFAKE_SLOT_RETINA);
@@ -6915,9 +6943,9 @@ static void DesenharDeepfake(void) {
             DrawTexturePro(tD, (Rectangle){ 0, 0, (float)tD.width, (float)tD.height }, ParaTela(sDigital), (Vector2){ 0, 0 }, 0.0f, WHITE);
         }
     } else {
-        DrawTextInArea("SEM SUSPEITO", sRosto,   8.0f * s, (Color){ 32, 29, 31, 255 });
-        DrawTextInArea("---",          sRetina,  8.0f * s, COR_FICHA_ROTULO);
-        DrawTextInArea("SEM DADOS",    sDigital, 8.0f * s, COR_FICHA_ROTULO);
+        DrawTextInArea("SEM SUSPEITO", sRosto,   (int)(8.0f * s), (Color){ 32, 29, 31, 255 });
+        DrawTextInArea("---",          sRetina,  (int)(8.0f * s), COR_FICHA_ROTULO);
+        DrawTextInArea("SEM DADOS",    sDigital, (int)(8.0f * s), COR_FICHA_ROTULO);
     }
 
     // Linhas sutis de scanner + molduras individuais estilo terminal
@@ -6931,13 +6959,13 @@ static void DesenharDeepfake(void) {
         Rectangle rTag = { sl.x, sl.y + sl.height + 2.0f * s, sl.width, 13.0f * s };
         DrawRectangleRec(ParaTela(rTag), corBarra);
         DrawRectangleLinesEx(ParaTela(rTag), 1.0f, hovs[i] ? corBranco : corSubBorda);
-        DrawTextInArea(tags[i], rTag, 7.5f * s, hovs[i] ? corBranco : corClaro);
+        DrawTextInArea(tags[i], rTag, (int)(7.5f * s), hovs[i] ? corBranco : corClaro);
     }
 
     // Rodape informativo
     DrawTextInArea("Passe o mouse sobre RETINA ou DIGITAL para lupa 2x",
                    (Rectangle){ area.x + 10.0f * s, area.y + area.height - 15.0f * s, area.width - 24.0f * s, 11.0f * s },
-                   6.8f * s, corBorda);
+                   (int)(6.8f * s), corBorda);
 
     // Botao [X] padronizado e alca de redimensionamento
     DesenharBotaoFecharPadrao(NoDeepfake(DEEPFAKE_FECHAR));
@@ -6972,7 +7000,7 @@ static void DesenharDeepfake(void) {
                                ParaTela(imgZ), (Vector2){ 0, 0 }, 0.0f, WHITE);
                 DrawRectangleLinesEx(ParaTela(imgZ), 1.2f, corSubBorda);
                 DrawTextInArea(hovRet ? "LUPA 2X // RETINA" : "LUPA 2X // DIGITAL",
-                               (Rectangle){ zx, zy + 3.0f, totW, 12.0f }, 7.5f, corBranco);
+                               (Rectangle){ zx, zy + 3.0f, totW, 12.0f }, 7, corBranco);
             }
         }
     }
@@ -7186,7 +7214,7 @@ static void DesenharTeclaTutorial(Rectangle r, const char *label, bool escura, i
         }
         DrawTriangle(PontoParaTela(v1), PontoParaTela(v2), PontoParaTela(v3), texto);
     } else if (label) {
-        DrawTextInArea(label, r, fontSize, texto);
+        DrawTextInArea(label, r, (int)fontSize, texto);
     }
 }
 
@@ -9064,20 +9092,20 @@ static void DesenharPhishingPopup(void) {
     DrawRectangleLinesEx(ParaTela(painel), 2.0f, corBorda);
 
     DrawRectangleRec(ParaTela((Rectangle){ painel.x, painel.y, painel.width, 20.0f }), (Color){ 42, 38, 40, 255 });
-    DrawTextInArea("FONTE DO JARDIM // EVENTO", (Rectangle){ painel.x, painel.y, painel.width, 20.0f }, 8.5f, corBranco);
+    DrawTextInArea("FONTE DO JARDIM // EVENTO", (Rectangle){ painel.x, painel.y, painel.width, 20.0f }, 8, corBranco);
 
     DrawTextWrappedLeftAligned(
         "O que...? Um peixe pulou da fonte e pegou seu token? Isso foi um ataque de phishing...? -1 token",
         (Vector2){ painel.x + 16.0f, painel.y + 34.0f },
         painel.width - 32.0f,
-        9.5f,
+        9,
         corBranco
     );
 
     bool hov = CheckCollisionPointRec(RayCanvasGetMousePosition(), ParaTela(rBtn));
     DrawRectangleRec(ParaTela(rBtn), hov ? (Color){ 96, 86, 88, 255 } : (Color){ 58, 52, 54, 255 });
     DrawRectangleLinesEx(ParaTela(rBtn), 1.5f, hov ? corBranco : corBorda);
-    DrawTextInArea("ENTENDI", rBtn, 9.0f, corBranco);
+    DrawTextInArea("ENTENDI", rBtn, 9, corBranco);
 }
 
 void UpdateDrawGameplayScene(void) {
@@ -9970,7 +9998,7 @@ void UpdateDrawGameplayScene(void) {
         Rectangle rHard = { 10.0f, 10.0f, 92.0f, 18.0f };
         DrawRectangleRec(ParaTela(rHard), Fade((Color){ 28, 24, 26, 255 }, 0.90f));
         DrawRectangleLinesEx(ParaTela(rHard), 1.5f, critico ? Fade((Color){ 224, 62, 62, 255 }, pulsoH) : (Color){ 189, 181, 168, 255 });
-        DrawTextInArea(TextFormat("HARD %02d:%02d", min, sec), rHard, 8.5f,
+        DrawTextInArea(TextFormat("HARD %02d:%02d", min, sec), rHard, 8,
                        critico ? Fade((Color){ 255, 110, 110, 255 }, pulsoH) : (Color){ 255, 242, 230, 255 });
     }
 
@@ -9986,7 +10014,7 @@ void UpdateDrawGameplayScene(void) {
         DrawRectangleRec(ParaTela((Rectangle){ rAviso.x + 2, rAviso.y + 2, rAviso.width, rAviso.height }), Fade(BLACK, 0.55f * alphaR));
         DrawRectangleRec(ParaTela(rAviso), Fade((Color){ 28, 25, 27, 255 }, 0.94f * alphaR));
         DrawRectangleLinesEx(ParaTela(rAviso), 1.5f, Fade((Color){ 189, 181, 168, 255 }, alphaR));
-        DrawTextInArea(g_avisoRotacaoTexto, rAviso, 8.5f, Fade((Color){ 255, 242, 230, 255 }, alphaR));
+        DrawTextInArea(g_avisoRotacaoTexto, rAviso, 8, Fade((Color){ 255, 242, 230, 255 }, alphaR));
     }
 
     if (g_paletaToastTimer > 0.0f) {
