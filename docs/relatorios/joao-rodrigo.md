@@ -69,8 +69,10 @@ A dupla aplicou as práticas de XP de forma adaptada e eficiente ao longo das sp
 Na Sprint 4, a dupla concentrou esforços na **facilitação de comunicação, gestão de issues e validação final de qualidade**:
 
 * **João Gabriel (Scrum Master / Facilitação e Conteúdo):**
-  * Conduziu **reuniões de alinhamento a cada 4 dias** para resolver gargalos de comunicação entre os integrantes do time, garantindo que as decisões e mudanças de escopo passassem pela aprovação do P.O. (**Vitor Cauã**).
-  * Atuou em par com **Vitor Cauã** na revisão e criação dos **novos diálogos**, rodadas de **feedback contínuo** e acompanhamento de **issue tracking**.
+  * Conduziu reuniões de alinhamento a cada 4 dias para resolver gargalos de comunicação entre os integrantes do time, garantindo que as decisões e mudanças de escopo passassem pela aprovação do P.O.
+  * Revisou e adicionou issues no repositório.
+  * Ajudou na organização da apresentação do Rec'n'Play e Tech Night.
+  * Atuou em par com **Vitor Cauã** na revisão e criação dos **novos diálogos**, através de um artefato desenvolvido para facilitar visualização, rodadas de **feedback contínuo**, **issue tracking** e idealização de mecânicas de investigação na gameplay.
 * **José Rodrigo Bispo (QA e Correções):**
   * Manteve a validação das entregas e o acompanhamento dos defeitos reportados.
   * Corrigiu a validação do caminho de fotos no ranking e realizou o merge do **PR #49** (`3dc97a1` / `ec1cbdc`) na `main` em 24/11.
