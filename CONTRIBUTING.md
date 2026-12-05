@@ -140,3 +140,18 @@ TuringTest/
    - O que foi implementado ou corrigido;
    - Como testar a mudança;
    - Se envolve novos assets ou dependências no `CMakeLists.txt`.
+
+---
+
+## 6. Testes Automatizados
+
+O projeto tem testes automatizados do módulo de ranking (`tests/ranking_test.c`). Para executá-los:
+
+```bash
+cmake -B build -DBUILD_TESTING=ON
+cmake --build build
+ctest --test-dir build --output-on-failure   # no Windows/MSVC acrescente: -C Debug
+```
+
+Os fluxos gráficos (Raylib) são validados manualmente; os roteiros e screencasts ficam na pasta do Drive linkada no [README](README.md#produto-em-produção-download-e-release). Ao encontrar um bug, abra uma issue com passos de reprodução e referencie-a no commit/PR (`fix: ... (#NN)`).
+

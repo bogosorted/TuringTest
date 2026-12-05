@@ -21,6 +21,7 @@ Este projeto foi idealizado e desenvolvido no contexto acadêmico da CESAR Schoo
 * [Tecnologias e Conceitos](#tecnologias-e-conceitos)
 * [Uso de Ponteiros (Cap. 9)](#uso-de-ponteiros-cap-9)
 * [Documentação e User Stories](#documentação-e-user-stories)
+* [Rastreabilidade (Sprint 4)](#rastreabilidade-sprint-4)
 * [Qualidade, Testes e Bug Tracker](#qualidade-testes-e-bug-tracker)
 * [Relatórios de Extreme Programming (XP)](#relatórios-de-extreme-programming-xp)
 * [Equipe](#equipe)
@@ -28,7 +29,7 @@ Este projeto foi idealizado e desenvolvido no contexto acadêmico da CESAR Schoo
 * [Instituição](#instituição)
 * [Como Rodar o Jogo (Para Iniciantes)](#como-rodar-o-jogo-para-iniciantes)
 * [Compilar e Executar no Terminal](#compilar-e-executar-no-terminal)
-* [Novidades da Unidade 2](#novidades-da-unidade-2)
+* [Ajustes Técnicos Finais (Entrega 4)](#ajustes-técnicos-finais-entrega-4)
 * [Missões e Dados do Jogo](#missões-e-dados-do-jogo)
 * [Organização do Código](#organização-do-código)
 * [Vídeo de Demonstração](#vídeo-de-demonstração)
@@ -38,6 +39,7 @@ Este projeto foi idealizado e desenvolvido no contexto acadêmico da CESAR Schoo
 * **Página oficial (itch.io):** [https://vitorc-hub.itch.io/turingtest-demo](https://vitorc-hub.itch.io/turingtest-demo)
 * **GitHub Release (Windows e Linux):** [Teste de Turing v1.0.0 — Entrega 4](https://github.com/bogosorted/TuringTest/releases/tag/v1.0.0)
 * **Screencast Final e Evidências (Google Drive):** [Pasta de Screencasts e Testes](https://drive.google.com/drive/u/0/folders/1VTaq3THXLXGzfY1T6M6D5C9VqB5jnzX1)
+* **Apresentação Final (PDF):** [docs/apresentacao/TuringTest_Apresentacao_Final_Entrega4.pdf](./docs/apresentacao/TuringTest_Apresentacao_Final_Entrega4.pdf)
 
 ## Premissa
 Na sede da RASEC, uma corporação de robótica, o treinamento de humanoides ultrapassou os limites de segurança estabelecidos devido ao aprendizado por convivência direta com humanos.
@@ -190,6 +192,24 @@ Projeto acadêmico focado em inovação, tecnologia e aprendizado de IA por meio
 
 ![Menu Inicial Atual](./assets/MenuPrincipal.png)
 
+## Rastreabilidade (Sprint 4)
+
+Fio de cada funcionalidade (`—` = sem issue/diagrama dedicado; as colunas ligam história ao código por assunto): **necessidade → história (Trello) → diagrama → issue/PR → código → evidência**. Os screencasts e testes de cada história estão na [pasta do Drive](https://drive.google.com/drive/u/0/folders/1VTaq3THXLXGzfY1T6M6D5C9VqB5jnzX1); issues e PRs em [GitHub Issues](https://github.com/bogosorted/TuringTest/issues).
+
+| História | Necessidade | Diagrama | Issues / PRs | Código principal | Commit de referência |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 12 — Finais e consequências | O veredito deve ter consequências visíveis | [US-12](./docs/diagramas/US-12.md) | PR #55 | `src/scenes/verdict_scene.c`, `assets/data/pontuacao_veredito.txt` | `1db2f1d` |
+| 17 — Injeção de Prompt | Ensinar prompt injection jogando | [US-17](./docs/diagramas/US-17.md) | #37, #42 (PR #53) | `src/systems/dialog_system.c` | `649f2e9` |
+| 18 — Scanner / Deepfake | Ensinar a identificar artefatos de deepfake | [US-18](./docs/diagramas/US-18.md) | — | `src/scenes/gameplay_scene.c`, `assets/sprites/deepfake/` | `649f2e9` |
+| 20 — Mapa 2D/3D | Explorar a RASEC por setores | — | #35–#38, #44 (PR #48) | `src/world/`, `src/systems/mapa_holograma.c` | `92c29db` |
+| 24 — Seleção de personagem | Jogador escolhe o avatar | — | #39 | `src/scenes/selection_scene.c`, `src/systems/player_character.c` | `a0901c5` |
+| 27 — Tutorial 2D/3D | Onboarding conforme teste de usabilidade | [US-14](./docs/diagramas/US-14.md) | #28, #31 | `src/scenes/gameplay_scene.c` | `f07a2d2` |
+| 28 — Mural e ranking | Registrar jogadores com foto | — | PR #49, PR #54 | `src/core/ranking.c`, `src/systems/mural_ui.c`, `tests/ranking_test.c` | `ec1cbdc`, `e40c3ea` |
+| 29 — Paletas secretas | Personalização e easter-eggs | — | #23 | `src/core/settings.c`, `assets/pallets/` | `5fb1cb2` |
+| 37 — Áudio e SFX | Imersão e feedback sonoro | — | — | `src/main.c`, `assets/audio/` | `d1fb618` |
+
+Quadro de bugs da Sprint: 44 issues fechadas, 0 abertas (prints na seção [Qualidade, Testes e Bug Tracker](#qualidade-testes-e-bug-tracker)). Testes automatizados: `ranking_tests` roda via `ctest` (veja [CONTRIBUTING.md](./CONTRIBUTING.md#6-testes-automatizados)).
+
 ## Qualidade, Testes e Bug Tracker
 * **Rastreamento de Issues:** [GitHub Issues — bogosorted/TuringTest](https://github.com/bogosorted/TuringTest/issues) (**44 issues fechadas** e **0 em aberto** até o fechamento da Sprint 4).
 * **Board e Evidências de Teste:** [Quadro no Trello](https://trello.com/invite/b/6aa1e6285b09214e866db572/ATTI8e57471ff36c1c7f22fa6522a254aed409A5205E/p5-turing-test)
@@ -268,7 +288,7 @@ Atalhos úteis durante o jogo: **F11** (tela cheia), **F10** ou **Ctrl+Q** (sair
 
 > O jogo usa uma janela gráfica (Raylib), mas é compilado e iniciado pelo terminal. O terminal também mostra o log de execução (carregamento de arquivos e avisos).
 
-## Novidades da Unidade 2
+## Ajustes Técnicos Finais (Entrega 4)
 
 * **Menu principal com `switch-case`:** os botões (Jogar, Ranking, Opções, Sair) são tratados por um `enum MenuBotao` e um `switch` (`src/scenes/menu_scene.c`).
 * **Fim de jogo com escolha:** depois da pontuação e do Mural, o jogo pergunta *"Deseja jogar novamente ou fechar o jogo?"* com os botões **Jogar novamente** (volta ao menu) e **Fechar o jogo** (`DesenharEscolhaFim()` em `src/scenes/verdict_scene.c`).
@@ -326,6 +346,6 @@ Vídeo curto gravado pela equipe, mostrando o jogo rodando no terminal, o tratam
 * Storyboards e prototipação: [docs/prototipacao](./docs/prototipacao/README.md)
 * Diagramas das User Stories: [docs/diagramas](./docs/diagramas/README.md)
 * Relatórios de Extreme Programming: seção [Relatórios de Extreme Programming (XP)](#relatórios-de-extreme-programming-xp)
-* Quadro de planejamento (Trello): [User Stories e Backlog](https://trello.com/b/EtfyBVoR/p5-turing-test)
+* Quadro de planejamento (Trello): [User Stories e Backlog](https://trello.com/b/EtfyBVoR/p5-turing-test) (mesmo quadro linkado em [Documentação e User Stories](#documentação-e-user-stories))
 * Vídeo dos storyboards: [YouTube](https://youtu.be/1qpIs8MWkEc)
 * Backlog do projeto (Jira): [Quadro PI2E5](https://csprj-adsed-2p-e5.atlassian.net/jira/software/c/projects/PI2E5/boards/2/backlog)
