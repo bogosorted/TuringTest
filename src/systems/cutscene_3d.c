@@ -676,7 +676,7 @@ void Cutscene3DDrawOverlay(void) {
     Rectangle rTag = { 54.0f, 236.0f, 118.0f, 18.0f };
     DrawRectangleRec(UIParaTela(rTag), (Color){ 32, 29, 31, 255 });
     DrawRectangleLinesEx(UIParaTela(rTag), 1.4f, (Color){ 189, 181, 168, 255 });
-    UIDrawTextInArea("VOZ DESCONHECIDA", rTag, 7.5f, (Color){ 255, 242, 230, 255 });
+    UIDrawTextInArea("VOZ DESCONHECIDA", rTag, 7, (Color){ 255, 242, 230, 255 });
 
     // Texto principal revelado progressivamente (UTF-8 safe: copia bytes completos)
     int len = (int)strlen(CUTSCENE_TEXTO);

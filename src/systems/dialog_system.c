@@ -24,7 +24,7 @@ void InitDialogSystem(void) {
 }
 
 static void TrimRight(char *str) {
-    int len = strlen(str);
+    int len = (int)strlen(str);
     while (len > 0 && (str[len-1] == '\n' || str[len-1] == '\r' || str[len-1] == ' ')) {
         str[len-1] = '\0';
         len--;
