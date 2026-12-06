@@ -1,0 +1,24 @@
+@startuml
+title US-24: Seleção de Personagem
+
+|Jogador|
+start
+:Acessar tela de seleção de personagem;
+
+|#AntiqueWhite|Sistema|
+:Exibir opções de avatares disponíveis;
+
+|Jogador|
+repeat
+  :Escolher um dos personagens disponíveis;
+repeat while (Confirma a seleção?) is (não) not (sim)
+
+|Sistema|
+:Salvar seleção do personagem;
+:Iniciar campanha;
+:Exibir avatar escolhido nas referências do jogo;
+
+|Jogador|
+:Jogar campanha identificado pelo avatar;
+stop
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+title US-19: Testes de Sistema
+
+|Desenvolvedor|
+start
+:Preparar ambiente e roteiro de teste do jogo;
+:Conduzir sessão de teste de sistema;
+
+|#AntiqueWhite|Usuário|
+:Executar o fluxo e as funcionalidades do jogo;
+:Explicitar falhas e acertos observados;
+
+|Desenvolvedor|
+:Registrar resultados e feedback do teste;
+if (Foram encontradas falhas no fluxo?) then (sim)
+  :Documentar e encaminhar falhas para correção;
+else (não)
+  :Validar funcionalidades do jogo;
+endif
+:Concluir teste de sistema;
+stop
+@enduml

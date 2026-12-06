@@ -1,0 +1,23 @@
+@startuml
+title US-25: Cena de Introdução
+
+|Jogador|
+start
+:Iniciar o jogo;
+
+|#AntiqueWhite|Sistema|
+:Carregar cena de introdução;
+:Exibir textos e elementos\nnarrativos em sequência;
+
+|Jogador|
+if (Deseja pular a introdução?) then (sim)
+  :Acionar opção de pular;
+else (não)
+  :Acompanhar introdução até o fim;
+endif
+
+|Sistema|
+:Encerrar sequência narrativa;
+:Avançar para a próxima cena;
+stop
+@enduml

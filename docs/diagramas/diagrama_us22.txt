@@ -1,0 +1,35 @@
+@startuml
+title US-22: Prancheta no Veredito
+
+|Jogador|
+start
+:Acessa a tela de Veredito;
+
+|#AntiqueWhite|Sistema|
+:Carrega os 3 suspeitos e\nsuas pranchetas individuais;
+note right
+  Maria Bianca, Arthur e Ana Lúcia
+end note
+
+|Jogador|
+repeat
+  :Aponta a mira para um NPC;
+
+  |Sistema|
+  :Consulta o checklist individual do NPC;
+  if (Existem contradições\nmarcadas na gameplay?) then (sim)
+    :Exibe o painel de checklist\ncom marcações ([X]) em destaque\ne caixas ([ ]) desmarcadas;
+  else (não)
+    :Exibe o painel de checklist\ncom todas as caixas\ndesmarcadas ([ ]);
+  endif
+
+  |Jogador|
+  :Analisa e compara a quantidade\nde incoerências do NPC;
+repeat while (Deseja consultar\noutro NPC?) is (sim) not (não)
+
+:Clica no NPC escolhido\npara confirmar o julgamento;
+
+|Sistema|
+:Registra o veredito e contabiliza\nos checklists na pontuação final;
+stop
+@enduml

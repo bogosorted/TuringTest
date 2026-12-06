@@ -1,0 +1,27 @@
+@startuml
+title US-27: Tutorial para Versão Final
+
+|Jogador|
+start
+:Iniciar uma partida;
+
+|#AntiqueWhite|Sistema|
+if (Tutorial está ativo?) then (sim)
+  repeat
+    :Exibir instrução reformulada e\napontamento da etapa;
+
+    |Jogador|
+    :Interagir com a ferramenta explicada;
+
+    |Sistema|
+    :Validar conclusão da etapa\ne avançar fluxo;
+  repeat while (Há mais etapas no tutorial?) is (sim) not (não)
+  :Concluir tutorial e liberar partida;
+else (não)
+  :Carregar partida diretamente;
+endif
+
+|Jogador|
+:Jogar partida normalmente;
+stop
+@enduml

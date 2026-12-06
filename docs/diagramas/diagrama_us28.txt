@@ -1,0 +1,20 @@
+@startuml
+title US-28: Mural de Funcionários com Foto do Jogador e Ranking Final
+
+|Jogador|
+start
+:Concluir a partida;
+
+|#AntiqueWhite|Sistema|
+:Calcular ranking final do jogador;
+if (Há foto capturada pela webcam?) then (sim)
+  :Integrar foto da webcam ao ranking final;
+else (não)
+  :Utilizar avatar selecionado como fallback;
+endif
+:Exibir mural de funcionários com imagem e ranking;
+
+|Jogador|
+:Visualizar registro personalizado no mural;
+stop
+@enduml

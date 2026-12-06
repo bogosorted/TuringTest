@@ -1,0 +1,32 @@
+@startuml
+title US-23: Menu de Opções e Configurações
+
+|Jogador|
+start
+:Abrir o Menu de Opções;
+
+|#AntiqueWhite|Sistema|
+:Carregar preferências salvas\n(áudio, vídeo, paleta e tutorial);
+
+|Jogador|
+:Ajustar configurações de áudio,\nvídeo, paleta ou tutorial;
+:Salvar ou fechar o Menu de Opções;
+
+|Sistema|
+:Aplicar preferências imediatamente;
+:Persistir configurações em arquivo;
+
+|Jogador|
+:Iniciar uma nova partida;
+
+|Sistema|
+if (Tutorial está desativado\nnas opções?) then (sim)
+  :Iniciar gameplay diretamente\nsem exibir o tutorial contextual;
+else (não)
+  :Exibir o tutorial contextual\nno início da partida;
+endif
+
+|Jogador|
+:Jogar com as preferências aplicadas;
+stop
+@enduml
