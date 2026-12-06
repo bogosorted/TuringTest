@@ -1,0 +1,25 @@
+@startuml
+title US-29: Paletas Atualizadas
+
+|Jogador|
+start
+:Acessar opções de paleta de cores;
+
+|#AntiqueWhite|Sistema|
+:Exibir paletas disponíveis;
+
+|Jogador|
+:Selecionar paleta de cores desejada;
+
+|Sistema|
+if (É uma paleta exótica (easter egg)?) then (sim)
+  :Aplicar definição de cores da paleta especial;
+else (não)
+  :Aplicar definição de cores da paleta comum;
+endif
+:Renderizar cena com a nova paleta sem artefatos visuais;
+
+|Jogador|
+:Visualizar jogo com o novo contraste e estética;
+stop
+@enduml

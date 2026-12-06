@@ -1,0 +1,25 @@
+@startuml
+title US-20: Mapa
+
+|Jogador|
+start
+:Acessar interface de navegação;
+
+|#AntiqueWhite|Sistema|
+:Renderizar mapa com os setores da empresa;
+
+|Jogador|
+:Interagir com um setor no mapa;
+
+|Sistema|
+if (Setor foi selecionado para navegação?) then (sim)
+  :Exibir feedback visual claro de seleção;
+  :Encaminhar jogador para a área selecionada;
+else (não)
+  :Exibir feedback visual de foco no setor;
+endif
+
+|Jogador|
+:Situar-se no ambiente investigado;
+stop
+@enduml

@@ -1,6 +1,6 @@
 # Diagramas de Atividades das User Stories (Decifra.IA - Turing Test)
 
-Este diretório reúne a coleção completa de diagramas de atividades UML modelados com raias (*swimlanes* `|Jogador|` e `|Sistema|`) para todas as **18 User Stories** do projeto **Teste de Turing (Decifra.IA)**.
+Este diretório reúne a coleção completa de diagramas de atividades UML modelados com raias (*swimlanes* `|Jogador|` e `|Sistema|`) para todas as **30 User Stories** do projeto **Teste de Turing (Decifra.IA)**.
 
 ---
 
@@ -17,15 +17,27 @@ Este diretório reúne a coleção completa de diagramas de atividades UML model
 | **US-07** | Tokens (Gerenciamento de Recursos) | [Abrir Página](./US-07.md) | [`diagrama_us07.txt`](./diagrama_us07.txt) |
 | **US-08** | Botão de Ajuda (Minigame Lógico) | [Abrir Página](./US-08.md) | [`diagrama_us08.txt`](./diagrama_us08.txt) |
 | **US-09** | Variabilidade e Desafio (Falsos Positivos) | [Abrir Página](./US-09.md) | [`diagrama_us09.txt`](./diagrama_us09.txt) |
-| **US-10** | Registro de Decisões para o Ciclo Diário | [Abrir Página](./US-10.md) | [`diagrama_us10.txt`](./diagrama_us10.txt) |
-| **US-11** | Sistema de Paciência e Punição | [Abrir Página](./US-11.md) | [`diagrama_us11.txt`](./diagrama_us11.txt) |
+| **US-10** | Sistema de Ranking e Pontuação Final | [Abrir Página](./US-10.md) | [`diagrama_us10.txt`](./diagrama_us10.txt) |
+| **US-11** | Sistema de Humor | [Abrir Página](./US-11.md) | [`diagrama_us11.txt`](./diagrama_us11.txt) |
 | **US-12** | Gatilho para Finais e Consequências Corporativas | [Abrir Página](./US-12.md) | [`diagrama_us12.txt`](./diagrama_us12.txt) |
 | **US-13** | Aleatoriedade de Parâmetros da Campanha (Rejogabilidade) | [Abrir Página](./US-13.md) | [`diagrama_us13.txt`](./diagrama_us13.txt) |
-| **US-14** | Tutorial de Gameplay e Introdução à Investigação | [Abrir Página](./US-14.md) | [`diagrama_us14.txt`](./diagrama_us14.txt) |
+| **US-14** | Tutorial | [Abrir Página](./US-14.md) | [`diagrama_us14.txt`](./diagrama_us14.txt) |
 | **US-15** | Ataque de Estresse de Janela de Contexto (Red Teaming) | [Abrir Página](./US-15.md) | [`diagrama_us15.txt`](./diagrama_us15.txt) |
 | **US-16** | Identificação de "Talkers" (Complexo) | [Abrir Página](./US-16.md) | [`diagrama_us16.txt`](./diagrama_us16.txt) |
 | **US-17** | Executar Injeção de Prompt no Interrogatório | [Abrir Página](./US-17.md) | [`diagrama_us17.txt`](./diagrama_us17.txt) |
 | **US-18** | Escanear Anomalias Físicas no Interrogatório | [Abrir Página](./US-18.md) | [`diagrama_us18.txt`](./diagrama_us18.txt) |
+| **US-19** | Testes de Sistema | [Abrir Página](./US-19.md) | [`diagrama_us19.txt`](./diagrama_us19.txt) |
+| **US-20** | Mapa | [Abrir Página](./US-20.md) | [`diagrama_us20.txt`](./diagrama_us20.txt) |
+| **US-21** | Visualizador de Evidências | [Abrir Página](./US-21.md) | [`diagrama_us21.txt`](./diagrama_us21.txt) |
+| **US-22** | Prancheta no Veredito | [Abrir Página](./US-22.md) | [`diagrama_us22.txt`](./diagrama_us22.txt) |
+| **US-23** | Menu de Opções e Configurações | [Abrir Página](./US-23.md) | [`diagrama_us23.txt`](./diagrama_us23.txt) |
+| **US-24** | Seleção de Personagem | [Abrir Página](./US-24.md) | [`diagrama_us24.txt`](./diagrama_us24.txt) |
+| **US-25** | Cena de Introdução | [Abrir Página](./US-25.md) | [`diagrama_us25.txt`](./diagrama_us25.txt) |
+| **US-26** | Transições entre Cenas | [Abrir Página](./US-26.md) | [`diagrama_us26.txt`](./diagrama_us26.txt) |
+| **US-27** | Tutorial para Versão Final | [Abrir Página](./US-27.md) | [`diagrama_us27.txt`](./diagrama_us27.txt) |
+| **US-28** | Mural de Funcionários com Foto do Jogador e Ranking Final | [Abrir Página](./US-28.md) | [`diagrama_us28.txt`](./diagrama_us28.txt) |
+| **US-29** | Paletas Atualizadas | [Abrir Página](./US-29.md) | [`diagrama_us29.txt`](./diagrama_us29.txt) |
+| **US-30** | Áudio, Trilha Sonora e Efeitos Sonoros | [Abrir Página](./US-30.md) | [`diagrama_us30.txt`](./diagrama_us30.txt) |
 
 ---
 
@@ -103,15 +115,15 @@ Este diretório reúne a coleção completa de diagramas de atividades UML model
 ![Diagrama de Atividades - US-09](./diagrama_us09.png)
 
 ---
-### US-10: Registro de Decisões para o Ciclo Diário
+### US-10: Sistema de Ranking e Pontuação Final
 
-* **Cartão:** Como jogador, eu quero visualizar um relatório ao final do dia de trabalho mostrando quantos acertos e erros eu cometi, para saber o impacto das minhas escolhas na RASEC.
+* **Cartão:** Como jogador, eu quero receber uma pontuação e classificação (ranking) ao final da partida, para avaliar meu desempenho com base em tokens restantes, dicas e ferramentas usadas.
 * **Arquivo:** [`US-10.md`](./US-10.md) | **PlantUML:** [`diagrama_us10.txt`](./diagrama_us10.txt)
 
 ![Diagrama de Atividades - US-10](./diagrama_us10.png)
 
 ---
-### US-11: Sistema de Paciência e Punição
+### US-11: Sistema de Humor
 
 * **Cartão:** Como jogador, eu quero que o entrevistado perca a paciência se eu insistir em perguntas estranhas, para que eu não possa usar todas as ferramentas investigativas sem sofrer penalidades.
 * **Arquivo:** [`US-11.md`](./US-11.md) | **PlantUML:** [`diagrama_us11.txt`](./diagrama_us11.txt)
@@ -135,7 +147,7 @@ Este diretório reúne a coleção completa de diagramas de atividades UML model
 ![Diagrama de Atividades - US-13](./diagrama_us13.png)
 
 ---
-### US-14: Tutorial de Gameplay e Introdução à Investigação
+### US-14: Tutorial
 
 * **Cartão:** Como jogador, eu quero entender rapidamente o objetivo principal da mecânica de gameplay, para que eu saiba como interagir com o sistema sem complicações excessivas.
 * **Arquivo:** [`US-14.md`](./US-14.md) | **PlantUML:** [`diagrama_us14.txt`](./diagrama_us14.txt)
@@ -170,7 +182,103 @@ Este diretório reúne a coleção completa de diagramas de atividades UML model
 ---
 ### US-18: Escanear Anomalias Físicas no Interrogatório
 
-* **Cartão:** Como jogador, Eu quero tirar capturas fotográficas de regiões anatômicas específicas do entrevistado (olhos, mãos, textura cutânea) para submetê-las ao scanner de integridade biológica, Para que eu possa identificar artefatos visuais de rendição sintética, falhas de iluminação ou ausência de micro-respostas orgânicas.
+* **Cartão:** Como jogador, eu quero escanear regiões biométricas do entrevistado (rosto, retina e digital) no scanner de integridade biológica, para que eu possa identificar artefatos visuais de renderização sintética (deepfake) ou traços orgânicos autênticos.
 * **Arquivo:** [`US-18.md`](./US-18.md) | **PlantUML:** [`diagrama_us18.txt`](./diagrama_us18.txt)
 
 ![Diagrama de Atividades - US-18](./diagrama_us18.png)
+
+---
+### US-19: Testes de Sistema
+
+* **Cartão:** Como desenvolvedor, eu quero um teste de sistema para validar as funcionalidades do jogo.
+* **Arquivo:** [`US-19.md`](./US-19.md) | **PlantUML:** [`diagrama_us19.txt`](./diagrama_us19.txt)
+
+![Diagrama de Atividades - US-19](./diagrama_us19.png)
+
+---
+### US-20: Mapa
+
+* **Cartão:** Como jogador, eu quero visualizar um mapa da empresa, para navegar espacialmente entre os setores e me situar na estrutura do ambiente investigado.
+* **Arquivo:** [`US-20.md`](./US-20.md) | **PlantUML:** [`diagrama_us20.txt`](./diagrama_us20.txt)
+
+![Diagrama de Atividades - US-20](./diagrama_us20.png)
+
+---
+### US-21: Visualizador de Evidências
+
+* **Cartão:** Como jogador, eu quero inspecionar evidências encontradas, para analisar pistas e artefatos suspeitos com maior clareza durante o interrogatório.
+* **Arquivo:** [`US-21.md`](./US-21.md) | **PlantUML:** [`diagrama_us21.txt`](./diagrama_us21.txt)
+
+![Diagrama de Atividades - US-21](./diagrama_us21.png)
+
+---
+### US-22: Prancheta no Veredito
+
+* **Cartão:** Como jogador, eu quero poder consultar as contradições que sinalizei na prancheta individual de cada NPC durante o Veredito, para poder julgar e comparar a quantidade de incoerências de cada um.
+* **Arquivo:** [`US-22.md`](./US-22.md) | **PlantUML:** [`diagrama_us22.txt`](./diagrama_us22.txt)
+
+![Diagrama de Atividades - US-22](./diagrama_us22.png)
+
+---
+### US-23: Menu de Opções e Configurações
+
+* **Cartão:** Como jogador, eu quero configurar áudio, vídeo e tutorial em um menu de opções, para adaptar a experiência às minhas preferências e persistir essas escolhas.
+* **Arquivo:** [`US-23.md`](./US-23.md) | **PlantUML:** [`diagrama_us23.txt`](./diagrama_us23.txt)
+
+![Diagrama de Atividades - US-23](./diagrama_us23.png)
+
+---
+### US-24: Seleção de Personagem
+
+* **Cartão:** Como jogador, eu quero selecionar meu personagem/avatar antes de começar a campanha, para me identificar visualmente durante a partida.
+* **Arquivo:** [`US-24.md`](./US-24.md) | **PlantUML:** [`diagrama_us24.txt`](./diagrama_us24.txt)
+
+![Diagrama de Atividades - US-24](./diagrama_us24.png)
+
+---
+### US-25: Cena de Introdução
+
+* **Cartão:** Como jogador, eu quero ter introdução ao iniciar o jogo, para compreender a premissa do jogo e o objetivo da investigação.
+* **Arquivo:** [`US-25.md`](./US-25.md) | **PlantUML:** [`diagrama_us25.txt`](./diagrama_us25.txt)
+
+![Diagrama de Atividades - US-25](./diagrama_us25.png)
+
+---
+### US-26: Transições entre Cenas
+
+* **Cartão:** Como jogador, eu quero transições visuais suaves entre as cenas do jogo e que uma cena mostre explicitamente o dia começando, para ter uma sensação de suspense ao navegar entre as telas.
+* **Arquivo:** [`US-26.md`](./US-26.md) | **PlantUML:** [`diagrama_us26.txt`](./diagrama_us26.txt)
+
+![Diagrama de Atividades - US-26](./diagrama_us26.png)
+
+---
+### US-27: Tutorial para Versão Final
+
+* **Cartão:** Como jogador novo, quero um tutorial reformulado com base nos testes de usabilidade, para compreender rapidamente as mecânicas do jogo sem confusão ou sobrecarga de informações.
+* **Arquivo:** [`US-27.md`](./US-27.md) | **PlantUML:** [`diagrama_us27.txt`](./diagrama_us27.txt)
+
+![Diagrama de Atividades - US-27](./diagrama_us27.png)
+
+---
+### US-28: Mural de Funcionários com Foto do Jogador e Ranking Final
+
+* **Cartão:** Como jogador, eu quero visualizar o mural de funcionários exibindo minha foto capturada pela webcam e meu ranking final após concluir o jogo, para ter um registro visual e personalizado do meu desempenho.
+* **Arquivo:** [`US-28.md`](./US-28.md) | **PlantUML:** [`diagrama_us28.txt`](./diagrama_us28.txt)
+
+![Diagrama de Atividades - US-28](./diagrama_us28.png)
+
+---
+### US-29: Paletas Atualizadas
+
+* **Cartão:** Como jogador, eu quero poder utilizar paletas de cores diversas e bem definidas no jogo, para selecionar a que apresente melhor contraste visual e identidade estética para mim.
+* **Arquivo:** [`US-29.md`](./US-29.md) | **PlantUML:** [`diagrama_us29.txt`](./diagrama_us29.txt)
+
+![Diagrama de Atividades - US-29](./diagrama_us29.png)
+
+---
+### US-30: Áudio, Trilha Sonora e Efeitos Sonoros
+
+* **Cartão:** Como jogador, eu quero ouvir trilha sonora e efeitos sonoros integrados às ações e cenas do jogo, para ter maior imersão durante os interrogatórios e menus.
+* **Arquivo:** [`US-30.md`](./US-30.md) | **PlantUML:** [`diagrama_us30.txt`](./diagrama_us30.txt)
+
+![Diagrama de Atividades - US-30](./diagrama_us30.png)

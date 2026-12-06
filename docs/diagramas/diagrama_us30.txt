@@ -1,0 +1,20 @@
+@startuml
+title US-30: Áudio, Trilha Sonora e Efeitos Sonoros
+
+|Jogador|
+start
+:Navegar pelos menus ou cenas do jogo;
+
+|#AntiqueWhite|Sistema|
+:Reproduzir trilha sonora e\nefeitos sonoros integrados;
+if (Jogador solicitou ajuste de volume\nnas configurações?) then (sim)
+  :Receber novo nível de volume\n(música e efeitos sonoros);
+  :Salvar preferência e aplicar\no novo volume ao áudio;
+else (não)
+  :Manter o nível de volume atual;
+endif
+
+|Jogador|
+:Continuar jogando com imersão\ne feedback sonoro;
+stop
+@enduml

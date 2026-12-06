@@ -139,15 +139,27 @@ Projeto acadêmico focado em inovação, tecnologia e aprendizado de IA por meio
   * [US-07: Tokens (Gerenciamento de Recursos)](./docs/diagramas/US-07.md)
   * [US-08: Botão de Ajuda (Minigame Lógico)](./docs/diagramas/US-08.md)
   * [US-09: Variabilidade e Desafio (Falsos Positivos)](./docs/diagramas/US-09.md)
-  * [US-10: Registro de Decisões e Relatório Diário](./docs/diagramas/US-10.md)
-  * [US-11: Sistema de Paciência e Punição](./docs/diagramas/US-11.md)
+  * [US-10: Sistema de Ranking e Pontuação Final](./docs/diagramas/US-10.md)
+  * [US-11: Sistema de Humor](./docs/diagramas/US-11.md)
   * [US-12: Gatilho para Finais e Consequências](./docs/diagramas/US-12.md)
   * [US-13: Aleatoriedade de Parâmetros da Campanha](./docs/diagramas/US-13.md)
-  * [US-14: Tutorial de Gameplay](./docs/diagramas/US-14.md)
+  * [US-14: Tutorial](./docs/diagramas/US-14.md)
   * [US-15: Ataque de Estresse de Janela de Contexto (Red Teaming)](./docs/diagramas/US-15.md)
   * [US-16: Identificação de "Talkers" (Complexo)](./docs/diagramas/US-16.md)
   * [US-17: Executar Injeção de Prompt no Interrogatório](./docs/diagramas/US-17.md)
   * [US-18: Escanear Anomalias Físicas no Interrogatório](./docs/diagramas/US-18.md)
+  * [US-19: Testes de Sistema](./docs/diagramas/US-19.md)
+  * [US-20: Mapa](./docs/diagramas/US-20.md)
+  * [US-21: Visualizador de Evidências](./docs/diagramas/US-21.md)
+  * [US-22: Prancheta no Veredito](./docs/diagramas/US-22.md)
+  * [US-23: Menu de Opções e Configurações](./docs/diagramas/US-23.md)
+  * [US-24: Seleção de Personagem](./docs/diagramas/US-24.md)
+  * [US-25: Cena de Introdução](./docs/diagramas/US-25.md)
+  * [US-26: Transições entre Cenas](./docs/diagramas/US-26.md)
+  * [US-27: Tutorial para Versão Final](./docs/diagramas/US-27.md)
+  * [US-28: Mural de Funcionários com Foto do Jogador e Ranking Final](./docs/diagramas/US-28.md)
+  * [US-29: Paletas Atualizadas](./docs/diagramas/US-29.md)
+  * [US-30: Áudio, Trilha Sonora e Efeitos Sonoros](./docs/diagramas/US-30.md)
 
 ### Histórias por Sprint (Baseado no Quadro do Trello)
 
@@ -163,7 +175,7 @@ Projeto acadêmico focado em inovação, tecnologia e aprendizado de IA por meio
 * **História 07:** Tokens (Gerenciamento de Recursos)
 * **História 08:** Botão de Ajuda (Minigame Lógico)
 * **História 09:** Variabilidade e Desafio (Falsos Positivos e Progressão)
-* **História 11:** Sistema de Humor / Paciência
+* **História 11:** Sistema de Humor
 
 #### Sprint 3 — Sistemas Avançados, Qualidade e UX
 * **História 10:** Sistema de Ranking e Pontuação Final
@@ -184,7 +196,7 @@ Projeto acadêmico focado em inovação, tecnologia e aprendizado de IA por meio
 * **História 27:** Tutorial para Versão Final (2D/3D)
 * **História 28:** Mural de Funcionários com Foto do Jogador e Ranking Final
 * **História 29:** Paletas Atualizadas e Paletas Secretas
-* **História 37:** Áudio, Trilha Sonora e Efeitos Sonoros
+* **História 30:** Áudio, Trilha Sonora e Efeitos Sonoros
 * **Patches de Refinamento:** `Patch História 02` (Ficha de Funcionários), `Patch História 06` (Veredito Atualizado), `Patch História 08` (Botão de Ajuda Atualizado), `Patch Histórias 16 e 17` (Ferramentas Atualizadas), `Patch História 23` (Tela de Menu Atualizada)
 
 ### Screencasts das Histórias e Testes
@@ -201,12 +213,12 @@ Fio de cada funcionalidade (`—` = sem issue/diagrama dedicado; as colunas liga
 | 12 — Finais e consequências | O veredito deve ter consequências visíveis | [US-12](./docs/diagramas/US-12.md) | PR #55 | `src/scenes/verdict_scene.c`, `assets/data/pontuacao_veredito.txt` | `1db2f1d` |
 | 17 — Injeção de Prompt | Ensinar prompt injection jogando | [US-17](./docs/diagramas/US-17.md) | #37, #42 (PR #53) | `src/systems/dialog_system.c` | `649f2e9` |
 | 18 — Scanner / Deepfake | Ensinar a identificar artefatos de deepfake | [US-18](./docs/diagramas/US-18.md) | — | `src/scenes/gameplay_scene.c`, `assets/sprites/deepfake/` | `649f2e9` |
-| 20 — Mapa 2D/3D | Explorar a RASEC por setores | — | #35–#38, #44 (PR #48) | `src/world/`, `src/systems/mapa_holograma.c` | `92c29db` |
-| 24 — Seleção de personagem | Jogador escolhe o avatar | — | #39 | `src/scenes/selection_scene.c`, `src/systems/player_character.c` | `a0901c5` |
-| 27 — Tutorial 2D/3D | Onboarding conforme teste de usabilidade | [US-14](./docs/diagramas/US-14.md) | #28, #31 | `src/scenes/gameplay_scene.c` | `f07a2d2` |
-| 28 — Mural e ranking | Registrar jogadores com foto | — | PR #49, PR #54 | `src/core/ranking.c`, `src/systems/mural_ui.c`, `tests/ranking_test.c` | `ec1cbdc`, `e40c3ea` |
-| 29 — Paletas secretas | Personalização e easter-eggs | — | #23 | `src/core/settings.c`, `assets/pallets/` | `5fb1cb2` |
-| 37 — Áudio e SFX | Imersão e feedback sonoro | — | — | `src/main.c`, `assets/audio/` | `d1fb618` |
+| 20 — Mapa 2D/3D | Explorar a RASEC por setores | [US-20](./docs/diagramas/US-20.md) | #35–#38, #44 (PR #48) | `src/world/`, `src/systems/mapa_holograma.c` | `92c29db` |
+| 24 — Seleção de personagem | Jogador escolhe o avatar | [US-24](./docs/diagramas/US-24.md) | #39 | `src/scenes/selection_scene.c`, `src/systems/player_character.c` | `a0901c5` |
+| 27 — Tutorial 2D/3D | Onboarding conforme teste de usabilidade | [US-14](./docs/diagramas/US-14.md), [US-27](./docs/diagramas/US-27.md) | #28, #31 | `src/scenes/gameplay_scene.c` | `f07a2d2` |
+| 28 — Mural e ranking | Registrar jogadores com foto | [US-28](./docs/diagramas/US-28.md) | PR #49, PR #54 | `src/core/ranking.c`, `src/systems/mural_ui.c`, `tests/ranking_test.c` | `ec1cbdc`, `e40c3ea` |
+| 29 — Paletas secretas | Personalização e easter-eggs | [US-29](./docs/diagramas/US-29.md) | #23 | `src/core/settings.c`, `assets/pallets/` | `5fb1cb2` |
+| 30 — Áudio e SFX | Imersão e feedback sonoro | [US-30](./docs/diagramas/US-30.md) | — | `src/main.c`, `assets/audio/` | `d1fb618` |
 
 Quadro de bugs da Sprint: 44 issues fechadas, 0 abertas (prints na seção [Qualidade, Testes e Bug Tracker](#qualidade-testes-e-bug-tracker)). Testes automatizados: `ranking_tests` roda via `ctest` (veja [CONTRIBUTING.md](./CONTRIBUTING.md#6-testes-automatizados)).
 

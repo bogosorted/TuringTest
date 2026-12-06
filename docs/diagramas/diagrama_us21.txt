@@ -1,0 +1,40 @@
+@startuml
+title US-21: Visualizador de Evidências
+
+|Jogador|
+start
+:Coleta uma evidência durante\na exploração da RASEC;
+
+|#AntiqueWhite|Sistema|
+:Registra a evidência coletada\ne vincula ao NPC relacionado;
+note right
+  Cada evidência possui visual 3D/imagem
+  e descrição do motivo da suspeita
+end note
+
+|Jogador|
+:Abre o visualizador de evidências;
+
+repeat
+  :Seleciona uma evidência coletada\npara inspecionar;
+
+  |Sistema|
+  :Carrega o modelo/imagem da evidência\ne exibe sua descrição de suspeita;
+
+  |Jogador|
+  :Analisa a pista e compara\ncom os depoimentos;
+repeat while (Deseja inspecionar\noutra evidência?) is (sim) not (não)
+
+:Inicia diálogo com um NPC\nno interrogatório;
+
+|Sistema|
+if (NPC está relacionado a alguma\nevidência coletada?) then (sim)
+  :Desbloqueia e exibe novas opções\nde diálogo para confrontar o NPC;
+else (não)
+  :Exibe apenas as opções padrão\nda árvore de diálogo;
+endif
+
+|Jogador|
+:Escolhe a fala e conduz\no interrogatório;
+stop
+@enduml

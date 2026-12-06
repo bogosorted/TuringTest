@@ -3,40 +3,43 @@ title US-18: Escanear Anomalias Físicas no Interrogatório
 
 |Jogador|
 start
-:Ativa o módulo "Scanner de Artefatos";
+:Selecionar "Scanner Biométrico / Deepfake"\nno menu de ferramentas;
 
-|#faebd7|Sistema|
-if (Tem Bateria/Token suficiente?) then (não)
-  :Exibe erro "Câmera Descalibrada / Bateria Baixa";
+|#AntiqueWhite|Sistema|
+if (Suspeito elegível e\n1 Token disponível?) then (não)
+  :Exibir alerta de limite atingido\nou Tokens insuficientes;
   stop
 else (sim)
-  :Exibe visor do scanner com\nzonas de captura destacadas;
-  note right: Zonas: Olhos, Mãos, Pescoço
-  
-  |Jogador|
-  :Seleciona a região e confirma a captura;
-  
-  |#faebd7|Sistema|
-  :Consome 1 Bateria/Token;
-  :Processa o resultado conforme a tipologia;
-  
-  if (Qual a tipologia do alvo?) then (Talker)
-    :Gera caixa amarela de alerta\napontando o artefato de Deepfake;
-  elseif (Dyad / Dreamer) then
-    :Retorna Padrão Anatômico\nDentro dos Limites;
-  else (Humano)
-    if (Foto repetida na mesma região?) then (sim)
-      :Faz o nível de paciência despencar;
-      :Gera diálogo de reclamação;
-    else (não)
-      :Expõe imperfeições\nbiológicas autênticas;
-    endif
-  endif
-  
-  :Anexa a foto analisada na aba de\nevidências da Ficha de Inspeção;
-  
-  |Jogador|
-  :Analisa a imagem e as evidências;
-  stop
+  :Exibir modal de confirmação\ndo uso de 1 Token;
 endif
+
+|Jogador|
+if (Confirma o escaneamento?) then (não)
+  :Cancelar uso do scanner;
+  stop
+else (sim)
+  :Confirmar abertura do scanner;
+endif
+
+|Sistema|
+:Deduzir 1 Token e atualizar\na reação/expressão do suspeito;
+:Abrir painel do scanner com\n3 visores (Rosto, Retina e Digital);
+
+|Jogador|
+repeat
+  :Passar o mouse sobre os visores\ndo scanner biométrico;
+
+  |Sistema|
+  if (Mouse sobre Retina ou Digital?) then (sim)
+    :Ativar Lupa 2x com zoom\npara inspeção detalhada;
+  else (não)
+    :Manter visualização padrão\ndos 3 visores;
+  endif
+
+  |Jogador|
+  :Analisar possíveis artefatos\nou traços biológicos;
+repeat while (Deseja continuar\ninspecionando?) is (sim) not (não)
+
+:Fechar janela do scanner biométrico;
+stop
 @enduml

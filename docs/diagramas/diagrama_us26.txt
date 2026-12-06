@@ -1,0 +1,23 @@
+@startuml
+title US-26: Transições entre Cenas
+
+|Jogador|
+start
+:Acionar mudança de cena;
+
+|#AntiqueWhite|Sistema|
+:Bloquear interações da cena atual;
+:Executar efeito visual de fade-out;
+if (É início de um novo dia?) then (sim)
+  :Exibir tela com o Dia correspondente;
+else (não)
+  :Manter transição padrão entre cenas;
+endif
+:Carregar a próxima cena;
+:Executar efeito visual de fade-in;
+:Concluir transição e liberar interações;
+
+|Jogador|
+:Interagir com a nova cena;
+stop
+@enduml

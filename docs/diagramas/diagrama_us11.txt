@@ -1,42 +1,34 @@
 @startuml
-title US-11: Sistema de Paciência e Punição
+title US-11: Sistema de Humor
 
 |Jogador|
 start
-:Inicia turno de conversa com o entrevistado;
+:Inicia o interrogatório\ncom um NPC;
 
 |#AntiqueWhite|Sistema|
-:Exibe a barra de Paciência do NPC na interface;
+:Carrega o atributo "Visão do jogador"\ndo NPC e as opções de diálogo;
 
+|Jogador|
 repeat
-  |Jogador|
-  :Formula uma pergunta ao suspeito;
+  :Escolhe uma pergunta ou aplica\numa ferramenta investigativa;
 
-  |#AntiqueWhite|Sistema|
-  if (Pergunta é agressiva, estranha ou insistente?) then (sim)
-    :Reduz o medidor de Paciência do funcionário;
-    :Atualiza a barra visual na tela;
+  |Sistema|
+  if (Abordagem é agressiva/estranha,\ninjeção de prompt ou enviesamento?) then (sim)
+    :Altera a "Visão do jogador" do NPC\npara uma atitude mais ríspida;
+    :Afeta a reação do entrevistado e\ndiminui as opções de diálogo;
   else (não)
-    :Mantém a estabilidade da Paciência;
+    :Mantém ou melhora a "Visão do jogador"\ndo NPC (Dúvida / Confiança);
+    :Mantém disponíveis as opções\nnormais de diálogo;
   endif
-
-  if (Paciência atingiu zero?) then (sim)
-    :Interrompe o diálogo imediatamente com alerta sonoro/visual;
-    :Aciona os seguranças corporativos da RASEC;
-    :Força a transição imediata para a tela de Veredito;
-    
-    |Jogador|
-    :É forçado a dar o Veredito às cegas sem pistas suficientes;
-    stop
-  else (não)
-    :Exibe a resposta do NPC normalmente;
-  endif
+  :Exibe a resposta e a atitude\natual do NPC na tela;
 
   |Jogador|
-  :Decide se continua arriscando perguntas invasivas;
+  :Avalia a reação do entrevistado\ne as opções restantes;
+repeat while (Deseja continuar\no interrogatório?) is (sim) not (não)
 
-repeat while (Deseja fazer nova pergunta e paciência > 0?) is (sim) not (não)
+:Encerra a conversa com o NPC;
 
-:Finaliza a entrevista sob controle;
+|Sistema|
+:Salva o estado de "Visão do jogador"\npara os próximos encontros;
 stop
 @enduml
